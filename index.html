@@ -338,6 +338,21 @@ table.list{width:100%;border-collapse:collapse}
 .ex-head .blk{width:46px;text-align:center;font-weight:700;color:var(--bc,var(--accent))}
 .ex-head .nm{font-weight:600;font-size:15px}
 .cols{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* trascina per riordinare */
+.dgrip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dgon,.dgon *{cursor:grabbing !important}
+.exgrip{display:flex;align-items:center;justify-content:center;width:16px;align-self:stretch;margin-right:-4px;color:var(--faint);border-radius:5px}.exgrip svg{width:9px;height:14px}
+.cxed .cxgrip{position:absolute;left:3px;top:50%;transform:translateY(-50%);z-index:1;display:flex;padding:6px 3px;color:var(--faint);border-radius:5px}.cxed .cxgrip svg{width:8px;height:12px}
+.cxed .cxnm input.nm{padding-left:20px}
+@media (hover:hover){.exgrip:hover,.cxed .cxgrip:hover{color:var(--ink);background:var(--surface2)}}
+.cols .c .cgrip{padding:2px 0}
+.dgel{position:relative;z-index:20;transition:none !important;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:.95;border-radius:10px}
+.dins{box-shadow:0 -3px 0 0 var(--accent) !important}.dinse{box-shadow:0 3px 0 0 var(--accent) !important}
+.cols .c.dins,.cxed .cxnm.dins{box-shadow:-4px 0 0 -1px var(--accent) !important}.cols .c.dinse,.cxed .cxnm.dinse{box-shadow:4px 0 0 -1px var(--accent) !important}
+.cxed .cxnm.dgel{background:var(--surface)}
+.exdragging section.ex > :not(.ex-head){display:none !important}
+.exdragging .sslink,.exdragging .ssg-h > :not(:first-child){display:none !important}
+.exdragging section.ex{padding:8px 12px}
 .cols .c{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 4px 2px 10px;font-size:12px;font-weight:600}
 .cols .c button{border:0;background:transparent;color:inherit;padding:0 5px;font-size:14px;line-height:1}
 .cols .c button.mv{padding:0 3px;font-size:13px;opacity:.55}
@@ -6299,8 +6314,9 @@ function exEditorHtml(x, i, res, L){
   const clBtns = (j, s) => `<button type="button" class="clbtn ${isCl(s) ? "on" : ""}" data-act="set-cl" data-i="${i}" data-j="${j}" title="${isCl(s) ? "Serie cluster: clicca per tornare a una serie normale" : "Trasforma in serie cluster: ripetizioni divise in cluster con una pausa breve"}">${isCl(s) ? "✓ " : ""}Cluster</button>${isCl(s) ? `<button type="button" class="btn ghost sm" data-act="cl-add" data-i="${i}" data-j="${j}" title="Aggiungi un cluster" aria-label="Aggiungi un cluster alla serie ${j+1}">+C</button>` : ""}`;
   return `<section class="ex">
     <div class="ex-head">
+      <span class="dgrip exgrip" data-dg="ex" data-i="${i}" title="Tieni premuto e trascina per spostare l'esercizio" aria-label="Sposta l'esercizio trascinandolo">${ICON.grip}</span>
       ${x.ss && i > 0 ? `<input class="in blk" style="--bc:${blockColor(L[i])}" aria-label="Blocco" value="${esc(L[i])}" disabled title="In superserie: la lettera è quella del primo esercizio">` : `<input class="in blk" style="--bc:${blockColor(L[i] || x.block)}" aria-label="Blocco" data-bind="exercises.${i}.block" value="${esc(L[i]||"")}" maxlength="3" placeholder="A">`}
-      ${CX ? `<div class="cxed grow"><span class="cxtag">Complex</span>${x.cx.map((n, k) => `${k ? `<span class="cxplus">+</span>` : ""}<span class="nmwrap cxnm"><input class="in nm" aria-label="Movimento ${k+1} del complex" list="exlib" data-bind="exercises.${i}.cx.${k}" data-change="cx-name" data-i="${i}" data-k="${k}" value="${esc(n||"")}" placeholder="Scegli il ${k+1}° movimento"><button type="button" class="expick" data-act="ex-pick" data-i="${i}" data-k="${k}" title="Scegli dalla libreria" aria-label="Scegli dalla libreria il movimento ${k+1}">${EXPICK_SVG}</button><button type="button" class="cxrm" data-act="cx-rm" data-i="${i}" data-k="${k}" title="Togli questo movimento dal complex" aria-label="Togli il movimento ${k+1}">✕</button></span>`).join("")}<button type="button" class="btn sm ghost cxadd" data-act="cx-add" data-i="${i}" title="Aggiungi un movimento in fondo al complex">+ movimento</button></div>`
+      ${CX ? `<div class="cxed grow"><span class="cxtag">Complex</span>${x.cx.map((n, k) => `${k ? `<span class="cxplus">+</span>` : ""}<span class="nmwrap cxnm"><span class="dgrip cxgrip" data-dg="cx" data-i="${i}" data-k="${k}" title="Tieni premuto e trascina per cambiare l'ordine dei movimenti" aria-label="Sposta il movimento ${k+1} trascinandolo">${ICON.grip}</span><input class="in nm" aria-label="Movimento ${k+1} del complex" list="exlib" data-bind="exercises.${i}.cx.${k}" data-change="cx-name" data-i="${i}" data-k="${k}" value="${esc(n||"")}" placeholder="Scegli il ${k+1}° movimento"><button type="button" class="expick" data-act="ex-pick" data-i="${i}" data-k="${k}" title="Scegli dalla libreria" aria-label="Scegli dalla libreria il movimento ${k+1}">${EXPICK_SVG}</button><button type="button" class="cxrm" data-act="cx-rm" data-i="${i}" data-k="${k}" title="Togli questo movimento dal complex" aria-label="Togli il movimento ${k+1}">✕</button></span>`).join("")}<button type="button" class="btn sm ghost cxadd" data-act="cx-add" data-i="${i}" title="Aggiungi un movimento in fondo al complex">+ movimento</button></div>`
       : `<span class="nmwrap grow"><input class="in nm" aria-label="Esercizio" list="exlib" data-bind="exercises.${i}.name" data-change="ex-name" data-i="${i}" value="${esc(x.name||"")}" placeholder="Scrivi o scegli un esercizio"><button type="button" class="expick" data-act="ex-pick" data-i="${i}" title="Scegli dalla libreria (divisa per pattern)" aria-label="Scegli dalla libreria">${EXPICK_SVG}</button></span>`}
       ${S.editor && !S.editor.tpl && S.editor.email ? `<button class="btn ghost icon" data-act="ex-xfer" data-i="${i}" title="Sposta o copia in un altro allenamento" aria-label="Sposta o copia in un altro allenamento">⇄</button>` : ""}
       <button class="btn ghost icon" data-act="ex-up" data-i="${i}" aria-label="Sposta su" ${i===0?"disabled":""}>↑</button>
@@ -6310,7 +6326,7 @@ function exEditorHtml(x, i, res, L){
     ${(sw => sw ? `<div class="done-box warnb swbox"><b>↔ L'atleta l'ha cambiato con «${esc(sw.name)}»</b><span>${esc(swapWhy(sw) || "nessun motivo indicato")}${sw.at ? ` · ${esc(fmtLong(sw.at.slice(0,10)))}` : ""}</span><div><button type="button" class="btn sm ghost" data-act="swap-undo" data-i="${i}">Annulla il cambio</button></div></div>` : "")(swapOf(S.editor.w, x))}
     ${CX ? `<div class="cxhint">Di fila, <b>senza mollare il bilanciere</b> e con lo <b>stesso carico</b>: una serie = ${esc(x.cx.map(n => n || "…").join(" + "))}. Nelle reps una cifra per movimento (es. ${x.cx.map(() => 1).join("+")}). <button type="button" class="lnk" data-act="cx-off" data-i="${i}">Togli complex</button></div>`
     : lib ? `<div><button type="button" class="lnk libed" data-act="ex-libedit" data-i="${i}" title="Modifica la scheda di questo esercizio nella libreria (nome, categoria, pattern, parametri, alternative, video, indicazioni)">✎ Modifica scheda esercizio</button></div>` : x.name ? `<div class="faint" style="font-size:12px">Non è nella libreria: <button class="btn sm ghost" data-act="ex-tolib" data-i="${i}">Aggiungilo</button></div>` : ""}
-    <div class="cols">${cols.map((c,k) => `<span class="c"><button class="mv" data-act="col-mv" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Sposta ${COLS[c].l} a sinistra" ${k===0?"disabled":""}>‹</button>${COLS[c].l}<button class="mv" data-act="col-mv" data-i="${i}" data-k="${k}" data-d="1" aria-label="Sposta ${COLS[c].l} a destra" ${k===cols.length-1?"disabled":""}>›</button><button data-act="col-rm" data-i="${i}" data-c="${c}" aria-label="Togli ${COLS[c].l}">×</button></span>`).join("")}
+    <div class="cols">${cols.map((c,k) => `<span class="c"><button class="mv" data-act="col-mv" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Sposta ${COLS[c].l} a sinistra" ${k===0?"disabled":""}>‹</button><span class="dgrip cgrip" data-dg="col" data-i="${i}" data-k="${k}" title="Tieni premuto e trascina per cambiare l'ordine dei parametri">${COLS[c].l}</span><button class="mv" data-act="col-mv" data-i="${i}" data-k="${k}" data-d="1" aria-label="Sposta ${COLS[c].l} a destra" ${k===cols.length-1?"disabled":""}>›</button><button data-act="col-rm" data-i="${i}" data-c="${c}" aria-label="Togli ${COLS[c].l}">×</button></span>`).join("")}
       ${avail.length ? `<select aria-label="Aggiungi parametro" data-change="col-add" data-i="${i}"><option value="">+ parametro</option>${avail.map(c=>`<option value="${c}">${esc(COLS[c].l)}</option>`).join("")}<option value="__new">+ Nuovo parametro…</option></select>` : ""}</div>
     <div class="scroll-x"><table class="sets"><thead><tr><th>${cc ? (cc.fmt === "amrap" ? "" : "Giro") : ""}</th>${cc ? "" : `<th title="Tipo di serie: clicca per cambiare (Ramping, Work, Back-off, Down)">Tipo</th>`}${hasCl ? "<th></th>" : ""}${cols.map(c=>`<th><span class="sthl">${COLS[c].l}${unitTag(c)}${scp(c)}</span></th>`).join("")}<th></th></tr></thead><tbody>
       ${x.sets.map((s,j) => `<tr class="${isCl(s) && !cc && !CX ? "clr" : ""}"><td class="n ${cc ? "gn" : ""}">${cc ? (cc.fmt === "amrap" ? (amrapReps(cc) ? "" : "per giro") : j+1) : x.sets.length > 1 ? `<span class="sgrip" data-sgrip data-i="${i}" title="Trascina il numero per spostare la serie ${j+1}"><i class="gi">${ICON.grip}</i>${j+1}</span>` : j+1}</td>${cc ? "" : `<td><button type="button" class="tbtn ${s.type?"has":""}" data-act="set-type" data-i="${i}" data-j="${j}" title="${s.type ? SET_TYPES[s.type].l+" · clicca per cambiare" : "Nessun tipo · clicca per scegliere"}" aria-label="Tipo serie ${j+1}">${s.type ? typeBadge(s.type) : "—"}</button></td>`}${hasCl ? `<td class="cln">${isCl(s) ? `<div class="cst">${s.cl.map((q, k) => `<span>C${k+1}<button type="button" class="clrm" data-act="cl-rm" data-i="${i}" data-j="${j}" data-k="${k}" title="Togli il cluster ${k+1}" aria-label="Togli il cluster ${k+1} della serie ${j+1}">✕</button></span>`).join("")}</div>` : ""}</td>` : ""}${cols.map(c=> (!cc && cellCl(c, j, s)) || (c === "side"
@@ -8687,6 +8703,56 @@ document.addEventListener("pointerdown", e => {
     if (!moved) { const on = !g.classList.contains("on"); document.querySelectorAll(".sgrip.on").forEach(x => x.classList.remove("on")); if (touch) g.classList.toggle("on", on); return; }   // tocco breve: mostra (o nasconde) la maniglia
     if (to !== from && g.dataset.fxgrip != null) { FXDROP?.(from, to); return; }
     if (to !== from) { const x = S.editor.w.exercises[i]; const [st] = x.sets.splice(from, 1); x.sets.splice(to, 0, st); markDirty(); drawEditor(); } };
+  g.addEventListener("pointermove", mv); g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+});
+/* ---------- TRASCINA PER RIORDINARE: movimenti del complex, parametri, esercizi (editor) ----------
+   Mouse: si trascina appena ti muovi. Tablet/telefono: tieni premuto ~0,35 s (l'elemento si "solleva"), poi sposta; se il dito si muove prima è uno scorrimento.
+   Una linea colorata mostra dove andrà. Esercizi: mentre trascini, tutti gli esercizi si riducono alla riga del nome, così la lista è corta. */
+function dgItems(g){ const t = g.dataset.dg;
+  if (t === "cx") return [...g.closest(".cxed").querySelectorAll(".cxnm")];
+  if (t === "col") return [...g.closest(".cols").querySelectorAll(".c")];
+  return [...document.querySelectorAll("#modal .modal > .body section.ex")]; }
+function dgDrop(t, i, from, to){ const a = S.editor.w.exercises, x = a[i]; if (from === to) return;
+  const mv = arr => { const [q] = arr.splice(from, 1); arr.splice(to, 0, q); };
+  if (t === "col") mv(x.cols);
+  else if (t === "cx") { mv(x.cx); x.name = cxName(x);   // anche le reps di ogni serie (e quelle già registrate) seguono il loro movimento: 2+1 → 1+2
+    const fix = o => { const p = cxParts(o?.cxr); if (p && p.length === x.cx.length) { mv(p); o.cxr = p.join("+"); } };
+    x.sets.forEach(fix); (S.editor.w.results?.[x.id] || []).forEach(fix); }
+  else exDropAt(a, from, to);
+  markDirty(); drawEditor(); }
+/* esercizio spostato in un altro punto: se finisce tra due esercizi della stessa superserie/circuito entra nel gruppo, altrimenti è da solo */
+function exDropAt(a, from, to){ const x = a[from];
+  if (a[from + 1]?.ss && !x.ss) { const n = a[from + 1]; n.ss = false; n.block = x.block; if (x.circ && !x.circ.solo) { n.circ = x.circ; delete x.circ; } }   // era il primo del gruppo: il gruppo resta agli altri
+  a.splice(from, 1);
+  const join = !!a[to]?.ss && to > 0; x.ss = join; if (join) delete x.circ;
+  a.splice(to, 0, x); relabel(a); }
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest?.("[data-dg]"); if (!g || !S.editor || (e.pointerType === "mouse" && e.button !== 0)) return;
+  const touch = e.pointerType !== "mouse", t = g.dataset.dg, horiz = t !== "ex", i = +g.dataset.i;
+  let items = dgItems(g); const from = t === "ex" ? items.findIndex(el => el.contains(g)) : +g.dataset.k; if (from < 0 || items.length < 2) return;
+  if (!touch) e.preventDefault();
+  const el = items[from], sc = t === "ex" ? g.closest(".body") : null; let x0 = e.clientX, y0 = e.clientY, px = x0, py = y0, to = from, moved = false, armed = !touch, timer = 0, R = [], raf = 0;
+  const lift = () => { moved = true; document.body.classList.add("dgon");
+    if (t === "ex") { const top0 = el.getBoundingClientRect().top; sc.classList.add("exdragging"); const top1 = el.getBoundingClientRect().top; sc.scrollTop += top1 - top0; }   // lista corta: il nome resta sotto il dito
+    el.classList.add("dgel"); R = items.map(q => q.getBoundingClientRect()); place(); };
+  const place = () => { const r0 = R[from]; el.style.transform = horiz ? `translate(${px - x0}px,${py - y0}px)` : `translateY(${py - y0}px)`;
+    const cx = r0.left + r0.width / 2 + px - x0, cy = r0.top + r0.height / 2 + py - y0;
+    to = R.filter((r, k) => k !== from && (horiz ? (r.top + r.height / 2 < cy - r.height / 2 || (Math.abs(r.top + r.height / 2 - cy) <= r.height / 2 && r.left + r.width / 2 < cx)) : r.top + r.height / 2 < cy)).length;
+    items.forEach(q => q.classList.remove("dins", "dinse")); const rest = items.filter((q, k) => k !== from);
+    if (to !== from) { if (rest[to]) rest[to].classList.add("dins"); else rest[rest.length - 1]?.classList.add("dinse"); } };
+  const auto = () => { raf = 0; if (!moved || !sc) return; const b = sc.getBoundingClientRect(), z = 60, d = py < b.top + z ? -(b.top + z - py) / 4 : py > b.bottom - z ? (py - b.bottom + z) / 4 : 0;   // vicino ai bordi la finestra scorre da sola
+    if (d) { const s0 = sc.scrollTop; sc.scrollTop += d; const ds = sc.scrollTop - s0; if (ds) { y0 -= ds; R = R.map(r => DOMRect.fromRect({x: r.x, y: r.y - ds, width: r.width, height: r.height})); place(); } raf = requestAnimationFrame(auto); } };
+  if (touch) timer = setTimeout(() => { armed = true; SDRAG_ON = true; lift(); }, 350);
+  else try { g.setPointerCapture(e.pointerId); } catch(_) {}
+  const mv = ev => { px = ev.clientX; py = ev.clientY;
+    if (!armed) { if (Math.abs(px - x0) > 8 || Math.abs(py - y0) > 8) end(ev, true); return; }
+    if (!moved) { if (Math.abs(px - x0) < 4 && Math.abs(py - y0) < 4) return; lift(); }
+    place(); if (!raf) raf = requestAnimationFrame(auto); };
+  const end = (ev, cancel) => { clearTimeout(timer); SDRAG_ON = false; cancelAnimationFrame(raf);
+    g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", end); g.removeEventListener("pointercancel", end);
+    items.forEach(q => { q.classList.remove("dins", "dinse", "dgel"); q.style.transform = ""; }); document.body.classList.remove("dgon"); sc?.classList.remove("exdragging");
+    if (cancel === true || !moved || ev?.type === "pointercancel") return;
+    dgDrop(t, i, from, to); };
   g.addEventListener("pointermove", mv); g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
 });
 let tipPT = "mouse";

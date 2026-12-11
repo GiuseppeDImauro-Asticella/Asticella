@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232650D6'/%3E%3Crect x='6' y='7' width='3' height='19' fill='%23fff'/%3E%3Crect x='23' y='7' width='3' height='19' fill='%23fff'/%3E%3Crect x='4' y='12' width='24' height='3' fill='%23fff'/%3E%3C/svg%3E">
 <title>Asticella</title>
+<meta name="claude:search" content="Asticella: app per programmare gli allenamenti di atletica (salto in alto) e preparazione atletica. Il coach crea le sedute con esercizi, serie, carichi, superserie, circuiti e complex; l'atleta vede il programma e registra serie, ripetizioni, kg e RPE. Calendario, analisi del carico e progressioni, come un diario di allenamento.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap">
@@ -503,7 +504,7 @@ button.done-box:hover .fix{color:var(--ink)}
 .aex.circbox .sshead{color:var(--circ)}
 .mtag{display:inline-block;margin:1px 0 2px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:5px;padding:1px 6px;white-space:nowrap}
 td.rh .mtag{display:table;margin-top:2px}.hsess .hh .mtag{align-self:flex-start;margin-top:3px}
-.mtag.circ{background:color-mix(in srgb,var(--circ) 14%,var(--surface));color:var(--circ)}.mtag.ss{background:var(--accent-soft);color:var(--accent)}
+.mtag.circ{background:color-mix(in srgb,var(--circ) 14%,var(--surface));color:var(--circ)}.mtag.ss{background:var(--accent-soft);color:var(--accent)}.mtag.cx{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
 .aex .chow{font-size:13px;line-height:1.4;background:color-mix(in srgb,var(--circ) 10%,var(--surface));border-radius:8px;padding:8px 10px;color:var(--ink)}
 .aex.circbox .h .b,.crow .cnm b{color:var(--circ) !important}
 .aex .cscheme{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin:2px 0 4px}
@@ -844,6 +845,28 @@ details.mvg > summary{cursor:pointer;list-style:none}details.mvg > summary::-web
 .nmwrap input.nm::-webkit-calendar-picker-indicator{display:none !important;opacity:0}
 .nmwrap .expick{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);padding:5px 6px;border-radius:6px;display:flex;cursor:pointer}
 .nmwrap .expick:hover{color:var(--ink);background:var(--surface2)}
+/* complex: movimenti uno accanto all'altro uniti da "+" */
+.cxed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.cxed .cxtag{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:6px;padding:3px 7px}
+.cxed .cxnm{flex:1 1 170px}
+.cxed .cxnm input.nm{padding-right:60px}
+.cxed .cxnm .expick{right:30px}
+.cxed .cxrm{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--faint);padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px}
+.cxed .cxrm:hover{color:var(--bad);background:var(--surface2)}
+.cxed .cxplus{font-weight:700;color:var(--muted)}
+.cxhint{font-size:12px;color:var(--muted);line-height:1.45}
+.cxhint .lnk{margin-left:4px}
+input.cxr{text-align:center}
+input.cxr.bad{border-color:var(--bad) !important;color:var(--bad)}
+.aex .info.cxinfo{white-space:normal}
+.cxinfo .cxl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px;font-size:14px}
+.cxinfo .cxm{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink)}
+.aex .cxinfo .cxm .vbtn{align-self:center;display:inline-flex;align-items:center;justify-content:center;width:21px;height:18px;font-size:8px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;margin-left:3px;padding:0 0 0 2px;line-height:1}
+.aex .cxinfo .cxm .vbtn:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cxinfo .cxar{color:var(--faint)}
+.cxinfo .cxl.cx3{font-size:12.5px;gap:5px 6px}.cxinfo .cxl.cx3 .cxm{gap:4px}
+.cxinfo .cxl.cx4{font-size:11.5px;gap:4px 5px}.cxinfo .cxl.cx4 .cxm{gap:3px}
+.aex .cxinfo .cxl.cx3 .vbtn,.aex .cxinfo .cxl.cx4 .vbtn{width:18px;height:16px;font-size:7px;margin-left:1px}
 .psempty{margin:8px 0 4px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.6}
 .psempty b{color:var(--ink)}
 .pscopy{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
@@ -2221,7 +2244,15 @@ function clAgg(x, r){ if (!Array.isArray(r?.cl) || !r.cl.length) return;
     else if (COLS[c]?.txt || COLS[c]?.pick) r[c] = L.join("/");
     else { const N = L.map(numv).filter(v => v != null); r[c] = N.length ? String(Math.round(N.reduce((t, v) => t + v, 0) / N.length * 100) / 100) : L.join("/"); } }); }
 /* valore di un parametro di una serie da mostrare: per cluster "2+2+2" (reps) o "60 → 62,5 → 65" (uguali: un valore solo) */
-function setDisp(x, s, c, sep = " → "){ if (isCl(s) && (c === "reps" || clPer(x, c))) { const v = s.cl.map(q => String(q?.[c] ?? "").trim() || "–"); return c === "reps" ? v.join("+") : v.every(q => q === v[0]) ? (v[0] === "–" ? "" : v[0]) : v.join(sep); } return String(s?.[c] ?? "").trim(); }
+/* COMPLEX: più esercizi di fila senza mollare il bilanciere, stesso carico, una serie unica (es. 3 × (1 hang pull + 1 hang clean) @ 70 kg).
+   È un esercizio solo: x.cx = nomi dei movimenti, x.name = "Hang pull + Hang clean" (storico, RPE e progressione suoi).
+   Reps per movimento in s.cxr / r.cxr ("1+1"); s.reps / r.reps = somma (volume e tonnellaggio giusti). Niente e1RM per il complex. */
+const isCx = x => Array.isArray(x?.cx) && x.cx.length > 1;
+const cxName = x => (x.cx || []).map(n => String(n || "").trim()).filter(Boolean).join(" + ");
+const cxParts = v => { const t = String(v ?? "").trim(); return /^\d+(\s*\+\s*\d+)*$/.test(t) ? t.split("+").map(z => +z.trim()) : null; };
+const cxNorm = v => { const p = cxParts(v); return p ? p.join("+") : String(v ?? "").trim(); };
+const cxSum = v => { const p = cxParts(v); return p ? String(p.reduce((a, b) => a + b, 0)) : ""; };
+function setDisp(x, s, c, sep = " → "){ if (c === "reps" && String(s?.cxr ?? "").trim()) return cxNorm(s.cxr); if (isCl(s) && (c === "reps" || clPer(x, c))) { const v = s.cl.map(q => String(q?.[c] ?? "").trim() || "–"); return c === "reps" ? v.join("+") : v.every(q => q === v[0]) ? (v[0] === "–" ? "" : v[0]) : v.join(sep); } return String(s?.[c] ?? "").trim(); }
 /* serie consecutive con la stessa struttura: "2 × 2+2+2", poi "1 × 6" (per schema atleta, calendario, testo) */
 function serieRuns(x){ const runs = []; (x.sets || []).forEach((s, j) => { const key = isCl(s) ? "C|" + clTxt(x, s) + "|" + setDisp(x, s, "pi") : "N"; const t = runs[runs.length - 1];
   if (t && t.key === key) t.b = j; else runs.push({key, cl: isCl(s), a: j, b: j, s}); }); return runs; }
@@ -2275,7 +2306,7 @@ const amrapReps = c => c?.fmt === "amrap" && c.count === "reps";
 function methodOf(w, x){ const exs = w?.exercises || [], i = exs.indexOf(x); if (i < 0) return null; const g = ssGroups(exs).find(g => g.includes(i)); if (!g) return null;
   const c = circOfGroup(exs, g), lead = exs[g[0]], n = lead.sets.length;
   if (c) return {k: "circ", l: circTitle(c, lead.block || "") + (c.fmt === "giri" || c.fmt === "tempo" ? ` · ${n} ${n === 1 ? "giro" : "giri"}` : c.fmt === "emom" ? ` · ${n * g.length}′` : amrapReps(c) ? " · max ripetizioni" : "")};
-  return g.length > 1 ? {k: "ss", l: `Superserie ${lead.block || ""}`.trim()} : null; }
+  return g.length > 1 ? {k: "ss", l: `Superserie ${lead.block || ""}`.trim()} : isCx(x) && !swapOf(w, x) ? {k: "cx", l: "Complex"} : null; }
 const methodTag = m => m ? `<span class="mtag ${m.k}">${esc(m.l)}</span>` : "";
 function circGroupOf(exs, i){ const g = ssGroups(exs).find(g => g.includes(i)); return g && circOfGroup(exs, g) ? g : null; }
 function circSync(exs, g, n){ g.forEach(i => { const x = exs[i]; x.sets = x.sets || [];
@@ -2311,6 +2342,7 @@ const anyLogged = w => Object.values(w.results || {}).some(a => (a || []).some(r
 function plannedResults(w){ const res = clone(w.results || {});
   (w.exercises || []).forEach(x => { const r = (res[x.id] ??= []); (x.sets || []).forEach((s, j) => { while (r.length <= j) r.push({});
     const pv = circLogVals(x, s); delete pv.rpe; delete pv.rir;   // RPE / RIR no: sono sensazioni dell'atleta, non si inventano
+    if (isCx(x) && cxParts(s.cxr) && !String(r[j]?.cxr ?? "").trim()) { pv.cxr = cxNorm(s.cxr); pv.reps = cxSum(s.cxr); }   // complex: reps per movimento
     r[j] = {...pv, ...Object.fromEntries(Object.entries(r[j] || {}).filter(([k, v]) => v !== "" && v != null && k !== "done")), done: true}; }); });
   return res; }
 const circLogVals = (x, s) => Object.fromEntries((x.cols || []).filter(c => COLS[c]?.log && s?.[c] && !/[-–/]/.test(s[c])).map(c => [c, s[c]]));
@@ -2347,7 +2379,7 @@ function schemeGridHtml(x){
   if (anyCl) { const R = serieRuns(x), many = R.length > 1, st = t => many ? ` · set ${t.a + 1}${t.b > t.a ? "–" + (t.b + 1) : ""}` : "";   // cluster: "2 × 2+2+2 reps · cluster · pausa 20″", poi "1 × 6 reps"
     rows.push(["Serie", R.map(t => `<span class="sgr"><b>${t.b - t.a + 1}</b> × ${t.cl ? `${esc(clTxt(x, t.s))}${sd?.both ? " per lato" : ""} <span class="sgs">cluster${setDisp(x, t.s, "pi") ? " · pausa " + esc(setDisp(x, t.s, "pi")) : ""}${st(t)}</span>` : `${esc(runTxt(x, t) || "set")}${sd?.both ? " per lato" : ""}${many ? ` <span class="sgs">${st(t).slice(3)}</span>` : ""}`}</span>`).join("")]); }
   else if (plioView(x)) { const pv = plioView(x); rows.push(["Serie", `<b>${n}</b> × ${pv.cc ? (pv.one ? `${seq(pv.cc)} contatti` : `${seq("reps")} reps da ${seq(pv.cc)} contatti`) : ""}${sd?.both ? " per lato" : ""}`]); }
-  else rows.push(["Serie", `<b>${n}</b>${cols.includes("reps") && has("reps") ? ` × ${seq("reps")} reps` : ""}${sd?.both ? " per lato" : ""}`]);
+  else rows.push(["Serie", `<b>${n}</b>${cols.includes("reps") && has("reps") ? ` × ${seq("reps")} reps` : ""}${sd?.both ? " per lato" : ""}${isCx(x) ? ` <span class="sgs">complex</span>` : ""}`]);
   if (sd) { const k = q => bothSides(q) ? "Dx + Sx" : /dx/i.test(q) ? "Dx" : /sx/i.test(q) ? "Sx" : "–", L = sets.map(st => k(st.side || ""));   // lato: stessa logica del tempo esec.
     const g = []; L.forEach((v, j) => { const t = g[g.length - 1]; if (t && t.v === v) t.b = j; else g.push({v, a: j, b: j}); });
     rows.push(["Lato", g.length === 1 ? esc(L[0])   // tutte uguali: Dx + Sx
@@ -2431,7 +2463,7 @@ const isNoAccess = a => !!a && (a.noAccess || /\.local$/.test(a.email || ""));
 const noAccessId = name => (String(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "profilo") + "-" + Math.random().toString(36).slice(2, 6) + "@senza-accesso.local";
 function resultLine(r, cols){ if (hasClRes(r)) { const o = cols.filter(c => COLS[c].log && c !== "reps" && c !== "kg" && r[c]).map(c => r.cl.some(q => q?.[c]) ? `${COLS[c].l} ${r.cl.map(q => q?.[c] || "–").join("/")}` : fmtVal(c, r[c]));
     return [clResTxt(r) + " (cluster)", ...o].join(" · "); }
-  return cols.filter(c => COLS[c].log && r[c]).map(c => fmtVal(c, r[c])).join(" · "); }
+  return cols.filter(c => COLS[c].log && r[c]).map(c => fmtVal(c, c === "reps" && String(r.cxr ?? "").trim() ? cxNorm(r.cxr) : r[c])).join(" · "); }
 
 /* =====================================================================
    AVVIO E LOGIN
@@ -3955,28 +3987,33 @@ function wStats(w){
       const sm = stimOfSet(SM, x, j);
       const HB = hardBy(w, x, j, r), nh = sm && ROLE_NOHARD.includes(sm.role);
       { const hd0 = HB.h && !nh, rp0 = numv(r.reps) || 0, nm = exName(w, x);   // metodi (dettaglio "Metodo"): serie cluster, superserie, circuiti
-        [hasClRes(r) ? "cl" : null, mo].filter(Boolean).forEach(k => [meth, ...(hd0 ? [methH] : [])].forEach(M => { const t = (M[k] ??= {sets: 0, reps: 0, ex: []}); t.sets++; t.reps += rp0; if (!t.ex.includes(nm)) t.ex.push(nm); })); }
+        [hasClRes(r) ? "cl" : null, mo, isCx(x) && mo !== "cx" && !swapOf(w, x) ? "cx" : null].filter(Boolean).forEach(k => [meth, ...(hd0 ? [methH] : [])].forEach(M => { const t = (M[k] ??= {sets: 0, reps: 0, ex: []}); t.sets++; t.reps += rp0; if (!t.ex.includes(nm)) t.ex.push(nm); })); }
       const ty = SET_TYPES[x.sets[j]?.type] ? x.sets[j].type : ""; types[ty] = (types[ty] || 0) + 1;
       if (nh && HB.h) (grp.over ??= []).push({n: exName(w, x), j, role: sm.role});   // preparatoria / defaticante più dura del previsto
       const hd = HB.h == null ? null : HB.h && !nh; if (hd != null) { known++; if (hd) { hard++; if (HB.r) hR++; if (HB.e) hE++; typesH[ty] = (typesH[ty] || 0) + 1; } } const k = numv(r.kg), rp = numv(r.reps);
-      const e = (ex[exName(w, x)] ??= {sets:0, reps:0, vol:0, kgMax:null, hMax:null, tMin:null, vb: {}, is: {}, in: {}, h: {sets:0, reps:0, vol:0, vb: {}, is: {}, in: {}}});
-      if (hd) { e.h.sets++; if (rp != null) e.h.reps += rp; if (k != null && rp != null) e.h.vol += k*rp; }   // solo serie allenanti (vista "Serie allenanti")
+      /* complex: quantità (serie, ripetizioni, volume) a ogni movimento, in proporzione alle sue reps (1+1 → metà e metà); intensità e carico massimo no (sono del complex) */
+      const CXP = isCx(x) && !swapOf(w, x) ? (cxParts(r.cxr) || cxParts(x.sets[j]?.cxr) || x.cx.map(() => 1)) : null, CXT = CXP ? CXP.reduce((a, b) => a + b, 0) || 1 : 1;
+      const mkE = () => ({sets:0, reps:0, vol:0, kgMax:null, hMax:null, tMin:null, vb: {}, is: {}, in: {}, h: {sets:0, reps:0, vol:0, vb: {}, is: {}, in: {}}});
+      const EE = CXP ? x.cx.map((n, q) => ({e: (ex[n] ??= mkE()), f: (CXP[q] ?? 0) / CXT, n})) : [{e: (ex[exName(w, x)] ??= mkE()), f: 1, n: exName(w, x)}], e = EE[0].e;
+      if (CXP) EE.forEach(o => o.e.cx = (o.e.cx || 0) + 1);
+      if (hd) EE.forEach(({e, f}) => { e.h.sets++; if (rp != null) e.h.reps += rp * f; if (k != null && rp != null) e.h.vol += k * rp * f; });   // solo serie allenanti (vista "Serie allenanti")
       { const eo = esitoOf(r.esito); if (eo) es[eo]++; }   // esito della prova (salti…): risposta dalla prestazione
       const hh = numv(r.height), tt = numv(r.time);
-      if (hh != null) e.hMax = Math.max(e.hMax ?? 0, hh);
-      if (tt != null && tt > 0 && !x.cols.includes("reps")) e.tMin = Math.min(e.tMin ?? Infinity, tt);
-      e.sets++; if (rp != null) { reps += rp; e.reps += rp; }
-      if (k != null && rp != null) { vol += k*rp; e.vol += k*rp; }
-      if (k != null) e.kgMax = Math.max(e.kgMax ?? 0, hasClRes(r) ? Math.max(k, ...r.cl.map(q => numv(q?.kg) ?? 0)) : k);   // cluster: il carico più alto dei cluster
-      vb.serie = (vb.serie || 0) + 1; e.vb.serie = (e.vb.serie || 0) + 1; if (hd) e.h.vb.serie = (e.h.vb.serie || 0) + 1;   // voce "Serie" del volume
+      if (hh != null && !CXP) e.hMax = Math.max(e.hMax ?? 0, hh);
+      if (tt != null && tt > 0 && !x.cols.includes("reps") && !CXP) e.tMin = Math.min(e.tMin ?? Infinity, tt);
+      EE.forEach(({e, f}) => { e.sets++; if (rp != null) e.reps += rp * f; }); if (rp != null) reps += rp;
+      if (k != null && rp != null) { vol += k*rp; EE.forEach(({e, f}) => e.vol += k * rp * f); }
+      if (k != null && !CXP) e.kgMax = Math.max(e.kgMax ?? 0, hasClRes(r) ? Math.max(k, ...r.cl.map(q => numv(q?.kg) ?? 0)) : k);   // cluster: il carico più alto dei cluster
+      vb.serie = (vb.serie || 0) + 1; EE.forEach(({e}) => { e.vb.serie = (e.vb.serie || 0) + 1; if (hd) e.h.vb.serie = (e.h.vb.serie || 0) + 1; });   // voce "Serie" del volume (complex: una serie per ogni movimento)
       { let sv = setVolume(x, exName(w, x), r, x.sets[j]);   // volume per tipo di stimolo
         if (sv?.b === "sprint" && sm && ROLE_NOHARD.includes(sm.role)) sv = {...sv, b: "corsa"};   // metri di serie preparatorie / defaticanti: corsa, non sprint
-        if (sv && sv.v) { vb[sv.b] = (vb[sv.b] || 0) + sv.v; e.vb[sv.b] = (e.vb[sv.b] || 0) + sv.v; if (hd) e.h.vb[sv.b] = (e.h.vb[sv.b] || 0) + sv.v; }
-        const addG = (g, key) => { const t = (grp[g][key] ??= {sets: 0, hard: 0, vb: {}, vbH: {}}); t.sets++; if (hd) t.hard++; t.vb.serie = (t.vb.serie || 0) + 1; if (hd) t.vbH.serie = (t.vbH.serie || 0) + 1;
-          if (sv && sv.v) { t.vb[sv.b] = (t.vb[sv.b] || 0) + sv.v; if (hd) t.vbH[sv.b] = (t.vbH[sv.b] || 0) + sv.v; } };
-        [["stim", capName(sm?.e)], ["stimE", sm?.e ? exprLbl(sm.e) || "Senza stimolo" : "Senza stimolo"], ["mov", movName(exName(w, x))], ["role", roleName(sm?.role)]].forEach(([g, key]) => addG(g, key));
+        if (sv && sv.v) { vb[sv.b] = (vb[sv.b] || 0) + sv.v; EE.forEach(({e, f}) => { e.vb[sv.b] = (e.vb[sv.b] || 0) + sv.v * f; if (hd) e.h.vb[sv.b] = (e.h.vb[sv.b] || 0) + sv.v * f; }); }
+        const addG = (g, key, f = 1) => { const t = (grp[g][key] ??= {sets: 0, hard: 0, vb: {}, vbH: {}}); t.sets++; if (hd) t.hard++; t.vb.serie = (t.vb.serie || 0) + 1; if (hd) t.vbH.serie = (t.vbH.serie || 0) + 1;
+          if (sv && sv.v) { t.vb[sv.b] = (t.vb[sv.b] || 0) + sv.v * f; if (hd) t.vbH[sv.b] = (t.vbH[sv.b] || 0) + sv.v * f; } };
+        [["stim", capName(sm?.e)], ["stimE", sm?.e ? exprLbl(sm.e) || "Senza stimolo" : "Senza stimolo"], ["role", roleName(sm?.role)]].forEach(([g, key]) => addG(g, key));
+        EE.forEach(o => addG("mov", movName(o.n), o.f));   // complex: il movimento di ogni esercizio
         /* schemi e pattern del mezzo: la serie conta UNA volta sul principale (e sulla sua famiglia); sugli altri che contiene conta "anche" (a parte, non nei totali) */
-        { const Z = schOfName(exName(w, x)); addG("sch", Z.p); addG("schF", Z.f); Z.o.forEach(n => addG("sch2", n)); }
+        EE.forEach(o => { const Z = schOfName(o.n); addG("sch", Z.p, o.f); addG("schF", Z.f, o.f); Z.o.forEach(n => addG("sch2", n, o.f)); });
         /* stimoli secondari: la stessa serie, contata a parte (una volta per capacità, se diversa da quella del principale; una volta per espressione) */
         const e2 = [...new Set((sm?.e2 || []).filter(id => id && id !== sm?.e && exprById(id)))], cP = sm?.e ? capName(sm.e) : null;
         [...new Set(e2.map(capName))].filter(c => c !== cP).forEach(c => addG("stim2", c)); e2.forEach(id => addG("stimE2", exprLbl(id))); }
@@ -4110,7 +4147,7 @@ async function viewAnalysis(m){
   // tabella per esercizio
   const exAgg = {};
   wIn(a.email, from, to).forEach(w => { const st = wStats(w); Object.entries(st.ex).forEach(([n, e]) => {
-    const t = (exAgg[n] ??= {sets:0, reps:0, vol:0, kgMax:null, hMax:null, tMin:null, sessions:0}); t.sets += e.sets; t.reps += e.reps; t.vol += e.vol; t.sessions++;
+    const t = (exAgg[n] ??= {sets:0, reps:0, vol:0, kgMax:null, hMax:null, tMin:null, sessions:0}); t.sets += e.sets; t.reps += e.reps; t.vol += e.vol; t.sessions++; if (e.cx) t.cx = (t.cx || 0) + e.cx;
     if (e.kgMax != null) t.kgMax = Math.max(t.kgMax ?? 0, e.kgMax);
     if (e.hMax != null) t.hMax = Math.max(t.hMax ?? 0, e.hMax);
     if (e.tMin != null) t.tMin = Math.min(t.tMin ?? Infinity, e.tMin); }); });
@@ -4204,7 +4241,7 @@ async function viewAnalysis(m){
       <section class="panel"><h3>Per ${anQ.exBy === "ex" ? "esercizio" : "movimento"}</h3><div class="cdesc">${esc(a.name)} · ${fmtD(from)} – ${fmtD(to)}${anQ.exBy === "ex" ? "" : " · sotto ogni movimento i mezzi usati"}</div>
         <div class="kfilt" role="group" aria-label="Raggruppa" style="margin:8px 0 4px">${[["mov", "Movimento"], ["ex", "Esercizio"]].map(([k, l]) => `<button class="${(anQ.exBy || "mov") === k ? "on" : ""}" data-act="an-exby" data-v="${k}" aria-pressed="${(anQ.exBy || "mov") === k}">${l}</button>`).join("")}</div>
         <div class="scroll-x"><table class="nt"><thead><tr><th>${anQ.exBy === "ex" ? "Esercizio" : "Movimento · mezzi"}</th><th>Sedute</th><th>Serie</th><th>Reps</th><th>Volume kg</th><th title="Kg massimi, altezza massima o tempo migliore">Migliore</th></tr></thead><tbody>
-        ${exRows.map(([n, e], j) => `<tr class="${j >= EX_SHOW && !anQ.exAll ? "exmore" : ""} ${e.mov ? "movr" : e.kid ? "kidr" : ""}"><td>${e.kid ? `<span class="faint">↳</span> ${esc(n)}` : e.mov ? `<b>${esc(n)}</b> <span class="faint">· ${e.kids.length} mezz${e.kids.length === 1 ? "o" : "i"}</span>` : esc(n)}</td><td class="num">${e.sessions ?? ""}</td><td class="num">${e.sets}</td><td class="num">${e.reps ? fmtN(e.reps) : "–"}</td><td class="num">${e.vol ? fmtN(e.vol) : "–"}</td><td class="num">${e.mov ? "" : best(e)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nessun dato registrato nel periodo.</td></tr>`}
+        ${exRows.map(([n, e], j) => `<tr class="${j >= EX_SHOW && !anQ.exAll ? "exmore" : ""} ${e.mov ? "movr" : e.kid ? "kidr" : ""}"><td>${e.kid ? `<span class="faint">↳</span> ${esc(n)}` : e.mov ? `<b>${esc(n)}</b> <span class="faint">· ${e.kids.length} mezz${e.kids.length === 1 ? "o" : "i"}</span>` : esc(n)}${e.cx && !e.mov ? ` <span class="faint" title="Serie fatte dentro un complex: contano qui per serie, ripetizioni e volume; il carico massimo e l'intensità restano del complex">· ${e.cx} in complex</span>` : ""}</td><td class="num">${e.sessions ?? ""}</td><td class="num">${e.sets}</td><td class="num">${e.reps ? fmtN(e.reps) : "–"}</td><td class="num">${e.vol ? fmtN(e.vol) : "–"}</td><td class="num">${e.mov ? "" : best(e)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nessun dato registrato nel periodo.</td></tr>`}
         </tbody></table></div>${exRows.length > EX_SHOW ? `<button type="button" class="exmorebtn" data-act="an-exall" aria-expanded="${!!anQ.exAll}">${anQ.exAll ? `<span class="cxa o">▸</span>Mostra meno` : `<span class="cxa">▸</span>Mostra altri ${exRows.length - EX_SHOW}`}</button>` : ""}</section>
       <section class="panel"><h3>Confronto atleti</h3><div class="cdesc">${fmtD(from)} – ${fmtD(to)} · clicca un nome per vederne l'analisi</div>
         <div class="scroll-x"><table class="nt"><thead><tr><th>Atleta</th><th>Sedute fatte</th>${anQ.vk === "serie" ? "" : `<th>Serie</th>`}<th>${esc(VOLK[anQ.vk].l)}${VOLK[anQ.vk].u ? " " + VOLK[anQ.vk].u : ""}${kFilt("volume") ? ` <span class="faint">(${KINDS[kFilt("volume")].l})</span>` : ""}</th><th>sRPE medio sett.</th></tr></thead><tbody>
@@ -4364,7 +4401,7 @@ function weekCmpHtml(ser, key, a){
       ...catsFor([nA, nB], c => c.vb[q]).map(c => [`↳ ${esc(c)}`, n => n.cat[c]?.vb[q] ? fmtN(n.cat[c].vb[q]) : `<span class="faint">–</span>`, (x, y) => dPct(x.cat[c]?.vb[q] || 0, y.cat[c]?.vb[q] || 0), 1, 1])])] : [])];
   const secTys = [...(tys.length && (tys.length > 1 || tys[0]) ? [[`§${anQ.metric === "hard" ? "Serie allenanti per tipo" : "Serie per tipo"}`], ...tys.map(t => [typeLbl(t), n => `<b>${n.types[t] || 0}</b>`, (x, y) => dAbs(x.types[t] || 0, y.types[t] || 0), 1])] : [])];
   /* metodi: serie cluster, superserie, circuiti (solo quelli presenti) */
-  const METH = [["cl", "Cluster"], ["ss", "Superserie"], ["circ", "Circuiti"]].filter(([q]) => nA.meth?.[q] || nB?.meth?.[q]);
+  const METH = [["cl", "Cluster"], ["cx", "Complex"], ["ss", "Superserie"], ["circ", "Circuiti"]].filter(([q]) => nA.meth?.[q] || nB?.meth?.[q]);
   const exL = L => L.length > 3 ? L.slice(0, 3).join(", ") + ` +${L.length - 3}` : L.join(", ");
   const secMeth = METH.length ? [[`§${anQ.metric === "hard" ? "Serie allenanti per metodo" : "Metodo"}`], ...METH.map(([q, l]) => [l, n => n.meth?.[q] ? `<b>${n.meth[q].sets}</b> serie <span class="faint">· ${fmtN(n.meth[q].reps)} reps · ${esc(exL(n.meth[q].ex))}</span>` : `<span class="faint">–</span>`, (x, y) => dAbs(x.meth?.[q]?.sets || 0, y.meth?.[q]?.sets || 0), 1])] : [];
   const rowsHard = [["Serie allenanti", n => `<b>${n.hard}</b> <span class="faint">su ${n.known} con RPE/RIR</span>`, (x, y) => dAbs(x.hard, y.hard), 1],
@@ -4869,7 +4906,7 @@ const INT_DAYS = 84;
 const INTK = {kg: {l: "Pesi", m: "% e1RM", lr: "e1RM", u: "kg"}, spr: {l: "Sprint", m: "% record", lr: "miglior tempo", u: "s"}, jmp: {l: "Salti", m: "% record", lr: "miglior salto", u: "cm"}};
 const INT_KEYS = Object.keys(INTK);
 const isSprintLib = l => /velocit|sprint|accelera/.test(ck(l.category)) || /sprint|accelera/.test(ck(l.pattern));
-function intKind(x, name){ const l = libByName(name) || {}, cols = x.cols || [];
+function intKind(x, name){ if (isCx(x)) return null; const l = libByName(name) || {}, cols = x.cols || [];
   if (cols.includes("time") && isSprintLib(l)) return "spr";
   if (cols.includes("kg") && cols.includes("reps")) return "kg";
   if (cols.includes("height") && !/box|ostacol|hurdle|plinto|gradin|step/i.test(name)) return "jmp";   // box/ostacoli: l'altezza è dell'attrezzo, non la prestazione
@@ -4887,7 +4924,7 @@ function clE1(r, f){ const cl = (r.cl || []).filter(q => numv(q?.reps)); if (!cl
   let cand; if (cl.some(q => String(q.rpe ?? "").trim() || String(q.rir ?? "").trim())) cand = cl.map(q => ({kg: kgOf(q), reps: q.reps, rpe: q.rpe, rir: q.rir}));
   else { let b = cl[0]; cl.forEach(q => { if ((numv(kgOf(q)) ?? -1) >= (numv(kgOf(b)) ?? -1)) b = q; }); cand = [{kg: kgOf(b), reps: b.reps, rpe: r.rpe, rir: r.rir}]; }
   const v = cand.map(f).filter(z => z != null); return v.length ? Math.max(...v) : null; }
-function e1rmOf(r){ if (hasClRes(r)) return clE1(r, e1rmOf); const kg = numv(r?.kg), reps = numv(r?.reps); if (!kg || kg <= 0 || !reps || reps < 1 || reps > 10) return null;
+function e1rmOf(r){ if (String(r?.cxr ?? "").trim()) return null; if (hasClRes(r)) return clE1(r, e1rmOf); const kg = numv(r?.kg), reps = numv(r?.reps); if (!kg || kg <= 0 || !reps || reps < 1 || reps > 10) return null;
   const p = rpeNum(r.rpe), q = rpeNum(r.rir), rir = p != null && p > 0 ? 10 - p : q; if (rir == null || rir < 0 || rir > 3) return null;
   const tot = reps + rir; return tot <= 1 ? kg : kg * (1 + tot / 30); }
 const intCur = (k, r) => { const v = k === "kg" ? numv(r?.kg) : k === "spr" ? secOf(r?.time) : numv(r?.height); return v && v > 0 ? v : null; };
@@ -5677,7 +5714,7 @@ async function collectRows(){
         const s = x.sets[i] || {}, r = res[i] || {};
         if (i >= x.sets.length && emptyRes(res[i])) continue;
         /* serie cluster: una riga per cluster (Metodo "Cluster 2+2+2 · C2"), con i suoi valori; i parametri per serie si ripetono */
-        const K = Math.max(isCl(s) ? s.cl.length : 0, hasClRes(r) ? r.cl.length : 0), mth = methodOf(w, x)?.l || "";
+        const K = Math.max(isCl(s) ? s.cl.length : 0, hasClRes(r) ? r.cl.length : 0), mth = [methodOf(w, x)?.k === "cx" ? "" : methodOf(w, x)?.l || "", isCx(x) && !sw ? `Complex ${cxNorm(r.cxr || s.cxr || "")}`.trim() : ""].filter(Boolean).join(" · ");   // complex: "Complex 1+1" (le reps restano il totale)
         const struct = K > 1 ? (isCl(s) ? clStruct(s) : r.cl.map(q => q?.reps || "?").join("+")) : "";   // la struttura programmata
         for (let k = 0; k < (K > 1 ? K : 1); k++) {
         const sk = K > 1 ? {...s, ...(s.cl?.[k] || {}), ...(k === 0 ? {pi: ""} : {})} : s, rk = K > 1 ? {...r, ...(r.cl?.[k] || {})} : r;
@@ -6242,16 +6279,20 @@ function ssLinkHtml(exs, i, L){
   const cg = circGroupOf(exs, i - 1), inC = cg && cg.includes(i - 1) && (x.ss || true) && circOfGroup(exs, cg);
   return `<div class="sslink"><button class="btn sm ${x.ss?"on":""}" data-act="ex-ss" data-i="${i}">${x.ss ? `${inC ? "Nel circuito" : "Superserie"} con ${esc(L[i-1])} · separa` : inC ? `+ Aggiungi al circuito ${esc(exs[cg[0]].block || "")}` : `+ Unisci in superserie o circuito con ${esc(L[i-1] || "l'esercizio sopra")}`}</button></div>`;
 }
+const EXPICK_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>`;
 function exEditorHtml(x, i, res, L){
   const cols = x.cols || [];
   const cg = S.editor ? circGroupOf(S.editor.w.exercises, i) : null, cc = cg ? S.editor.w.exercises[cg[0]].circ : null;   // esercizio dentro un circuito: righe = giri
   const avail = pickable().filter(c => !cols.includes(c));
   const lib = libByName(x.name);
   /* serie cluster: una riga per serie, con i parametri "per cluster" uno sotto l'altro (C1, C2…); nell'intestazione si sceglie per serie / per cluster */
-  const hasCl = !cc && x.sets.some(isCl);
+  const CX = !cc && isCx(x);
+  const hasCl = !cc && !CX && x.sets.some(isCl);
   const scp = c => !hasCl ? "" : CL_FIX[c] ? `<small><span class="scope fix" title="${c === "reps" ? "Nelle serie cluster le ripetizioni si scrivono sempre per cluster" : "Sempre uno per serie"}">per ${CL_FIX[c]}</span></small>`
     : `<small><button type="button" class="scope ${clPer(x, c) ? "cl" : ""}" data-act="cl-scope" data-i="${i}" data-c="${c}" title="Nelle serie cluster: un valore per tutta la serie o uno per ogni cluster. Clicca per cambiare">per ${clScope(x, c)} ▾</button></small>`;
   const cellCl = (c, j, s) => { const base = `exercises.${i}.sets.${j}`;
+    if (CX && c === "reps") { const ok = !String(s.cxr ?? "").trim() || (cxParts(s.cxr)?.length === x.cx.length);
+      return `<td><input class="cxr ${ok ? "" : "bad"}" inputmode="tel" aria-label="Ripetizioni per movimento serie ${j+1}" data-bind="${base}.cxr" value="${esc(s.cxr ?? "")}" placeholder="${x.cx.map(() => 1).join("+")}" title="${ok ? "Ripetizioni di ogni movimento, in ordine: " + esc(x.cx.join(" + ")) : "Scrivi una cifra per ogni movimento (" + x.cx.length + "), es. " + x.cx.map(() => 1).join("+")}"></td>`; }
     if (isCl(s) && (c === "reps" || clPer(x, c))) return `<td><div class="cst">${s.cl.map((q, k) => `<input aria-label="${esc(COLS[c].l)} serie ${j+1} cluster ${k+1}" data-bind="${base}.cl.${k}.${c}" value="${esc(q?.[c] ?? "")}">`).join("")}</div></td>`;
     if (c === "pi" && !isCl(s)) return `<td><input class="dash" disabled placeholder="—" title="Solo per le serie cluster" aria-label="Pausa intra serie ${j+1}"></td>`;
     return ""; };
@@ -6259,24 +6300,26 @@ function exEditorHtml(x, i, res, L){
   return `<section class="ex">
     <div class="ex-head">
       ${x.ss && i > 0 ? `<input class="in blk" style="--bc:${blockColor(L[i])}" aria-label="Blocco" value="${esc(L[i])}" disabled title="In superserie: la lettera è quella del primo esercizio">` : `<input class="in blk" style="--bc:${blockColor(L[i] || x.block)}" aria-label="Blocco" data-bind="exercises.${i}.block" value="${esc(L[i]||"")}" maxlength="3" placeholder="A">`}
-      <span class="nmwrap grow"><input class="in nm" aria-label="Esercizio" list="exlib" data-bind="exercises.${i}.name" data-change="ex-name" data-i="${i}" value="${esc(x.name||"")}" placeholder="Scrivi o scegli un esercizio"><button type="button" class="expick" data-act="ex-pick" data-i="${i}" title="Scegli dalla libreria (divisa per pattern)" aria-label="Scegli dalla libreria"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span>
+      ${CX ? `<div class="cxed grow"><span class="cxtag">Complex</span>${x.cx.map((n, k) => `${k ? `<span class="cxplus">+</span>` : ""}<span class="nmwrap cxnm"><input class="in nm" aria-label="Movimento ${k+1} del complex" list="exlib" data-bind="exercises.${i}.cx.${k}" data-change="cx-name" data-i="${i}" data-k="${k}" value="${esc(n||"")}" placeholder="Scegli il ${k+1}° movimento"><button type="button" class="expick" data-act="ex-pick" data-i="${i}" data-k="${k}" title="Scegli dalla libreria" aria-label="Scegli dalla libreria il movimento ${k+1}">${EXPICK_SVG}</button><button type="button" class="cxrm" data-act="cx-rm" data-i="${i}" data-k="${k}" title="Togli questo movimento dal complex" aria-label="Togli il movimento ${k+1}">✕</button></span>`).join("")}<button type="button" class="btn sm ghost cxadd" data-act="cx-add" data-i="${i}" title="Aggiungi un movimento in fondo al complex">+ movimento</button></div>`
+      : `<span class="nmwrap grow"><input class="in nm" aria-label="Esercizio" list="exlib" data-bind="exercises.${i}.name" data-change="ex-name" data-i="${i}" value="${esc(x.name||"")}" placeholder="Scrivi o scegli un esercizio"><button type="button" class="expick" data-act="ex-pick" data-i="${i}" title="Scegli dalla libreria (divisa per pattern)" aria-label="Scegli dalla libreria">${EXPICK_SVG}</button></span>`}
       ${S.editor && !S.editor.tpl && S.editor.email ? `<button class="btn ghost icon" data-act="ex-xfer" data-i="${i}" title="Sposta o copia in un altro allenamento" aria-label="Sposta o copia in un altro allenamento">⇄</button>` : ""}
       <button class="btn ghost icon" data-act="ex-up" data-i="${i}" aria-label="Sposta su" ${i===0?"disabled":""}>↑</button>
       <button class="btn ghost icon" data-act="ex-down" data-i="${i}" aria-label="Sposta giù" ${i===S.editor.w.exercises.length-1?"disabled":""}>↓</button>
       <button class="btn ghost icon danger" data-act="ex-rm" data-i="${i}" aria-label="Rimuovi esercizio">✕</button>
     </div>
     ${(sw => sw ? `<div class="done-box warnb swbox"><b>↔ L'atleta l'ha cambiato con «${esc(sw.name)}»</b><span>${esc(swapWhy(sw) || "nessun motivo indicato")}${sw.at ? ` · ${esc(fmtLong(sw.at.slice(0,10)))}` : ""}</span><div><button type="button" class="btn sm ghost" data-act="swap-undo" data-i="${i}">Annulla il cambio</button></div></div>` : "")(swapOf(S.editor.w, x))}
-    ${lib ? `<div><button type="button" class="lnk libed" data-act="ex-libedit" data-i="${i}" title="Modifica la scheda di questo esercizio nella libreria (nome, categoria, pattern, parametri, alternative, video, indicazioni)">✎ Modifica scheda esercizio</button></div>` : x.name ? `<div class="faint" style="font-size:12px">Non è nella libreria: <button class="btn sm ghost" data-act="ex-tolib" data-i="${i}">Aggiungilo</button></div>` : ""}
+    ${CX ? `<div class="cxhint">Di fila, <b>senza mollare il bilanciere</b> e con lo <b>stesso carico</b>: una serie = ${esc(x.cx.map(n => n || "…").join(" + "))}. Nelle reps una cifra per movimento (es. ${x.cx.map(() => 1).join("+")}). <button type="button" class="lnk" data-act="cx-off" data-i="${i}">Togli complex</button></div>`
+    : lib ? `<div><button type="button" class="lnk libed" data-act="ex-libedit" data-i="${i}" title="Modifica la scheda di questo esercizio nella libreria (nome, categoria, pattern, parametri, alternative, video, indicazioni)">✎ Modifica scheda esercizio</button></div>` : x.name ? `<div class="faint" style="font-size:12px">Non è nella libreria: <button class="btn sm ghost" data-act="ex-tolib" data-i="${i}">Aggiungilo</button></div>` : ""}
     <div class="cols">${cols.map((c,k) => `<span class="c"><button class="mv" data-act="col-mv" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Sposta ${COLS[c].l} a sinistra" ${k===0?"disabled":""}>‹</button>${COLS[c].l}<button class="mv" data-act="col-mv" data-i="${i}" data-k="${k}" data-d="1" aria-label="Sposta ${COLS[c].l} a destra" ${k===cols.length-1?"disabled":""}>›</button><button data-act="col-rm" data-i="${i}" data-c="${c}" aria-label="Togli ${COLS[c].l}">×</button></span>`).join("")}
       ${avail.length ? `<select aria-label="Aggiungi parametro" data-change="col-add" data-i="${i}"><option value="">+ parametro</option>${avail.map(c=>`<option value="${c}">${esc(COLS[c].l)}</option>`).join("")}<option value="__new">+ Nuovo parametro…</option></select>` : ""}</div>
     <div class="scroll-x"><table class="sets"><thead><tr><th>${cc ? (cc.fmt === "amrap" ? "" : "Giro") : ""}</th>${cc ? "" : `<th title="Tipo di serie: clicca per cambiare (Ramping, Work, Back-off, Down)">Tipo</th>`}${hasCl ? "<th></th>" : ""}${cols.map(c=>`<th><span class="sthl">${COLS[c].l}${unitTag(c)}${scp(c)}</span></th>`).join("")}<th></th></tr></thead><tbody>
-      ${x.sets.map((s,j) => `<tr class="${isCl(s) && !cc ? "clr" : ""}"><td class="n ${cc ? "gn" : ""}">${cc ? (cc.fmt === "amrap" ? (amrapReps(cc) ? "" : "per giro") : j+1) : x.sets.length > 1 ? `<span class="sgrip" data-sgrip data-i="${i}" title="Trascina il numero per spostare la serie ${j+1}"><i class="gi">${ICON.grip}</i>${j+1}</span>` : j+1}</td>${cc ? "" : `<td><button type="button" class="tbtn ${s.type?"has":""}" data-act="set-type" data-i="${i}" data-j="${j}" title="${s.type ? SET_TYPES[s.type].l+" · clicca per cambiare" : "Nessun tipo · clicca per scegliere"}" aria-label="Tipo serie ${j+1}">${s.type ? typeBadge(s.type) : "—"}</button></td>`}${hasCl ? `<td class="cln">${isCl(s) ? `<div class="cst">${s.cl.map((q, k) => `<span>C${k+1}<button type="button" class="clrm" data-act="cl-rm" data-i="${i}" data-j="${j}" data-k="${k}" title="Togli il cluster ${k+1}" aria-label="Togli il cluster ${k+1} della serie ${j+1}">✕</button></span>`).join("")}</div>` : ""}</td>` : ""}${cols.map(c=> (!cc && cellCl(c, j, s)) || (c === "side"
+      ${x.sets.map((s,j) => `<tr class="${isCl(s) && !cc && !CX ? "clr" : ""}"><td class="n ${cc ? "gn" : ""}">${cc ? (cc.fmt === "amrap" ? (amrapReps(cc) ? "" : "per giro") : j+1) : x.sets.length > 1 ? `<span class="sgrip" data-sgrip data-i="${i}" title="Trascina il numero per spostare la serie ${j+1}"><i class="gi">${ICON.grip}</i>${j+1}</span>` : j+1}</td>${cc ? "" : `<td><button type="button" class="tbtn ${s.type?"has":""}" data-act="set-type" data-i="${i}" data-j="${j}" title="${s.type ? SET_TYPES[s.type].l+" · clicca per cambiare" : "Nessun tipo · clicca per scegliere"}" aria-label="Tipo serie ${j+1}">${s.type ? typeBadge(s.type) : "—"}</button></td>`}${hasCl ? `<td class="cln">${isCl(s) ? `<div class="cst">${s.cl.map((q, k) => `<span>C${k+1}<button type="button" class="clrm" data-act="cl-rm" data-i="${i}" data-j="${j}" data-k="${k}" title="Togli il cluster ${k+1}" aria-label="Togli il cluster ${k+1} della serie ${j+1}">✕</button></span>`).join("")}</div>` : ""}</td>` : ""}${cols.map(c=> (!cc && cellCl(c, j, s)) || (c === "side"
           ? `<td><select aria-label="Lato serie ${j+1}" data-bind="exercises.${i}.sets.${j}.side">${[...new Set([...SIDES, s.side||""])].map(v => `<option value="${esc(v)}" ${(s.side||"")===v?"selected":""}>${esc(SIDE_LBL[v] ?? v)}</option>`).join("")}</select></td>`
           : `<td><input aria-label="${COLS[c].l} serie ${j+1}" data-bind="exercises.${i}.sets.${j}.${c}" value="${esc(s[c]||"")}" ${c === "reps" && amrapReps(cc) ? `placeholder="max"` : ""}${c === "kg" && !s.kg && S.editor?.email ? (q => q ? ` placeholder="≈ ${fmtN(q.kg, 1)}" title="${fmtN(q.pct, 1)}% dell'e1RM stimato (${fmtN(q.ref.v, 1)} kg) ≈ ${fmtN(q.kg, 1)} kg: lo vede anche l'atleta"` : oneNum(s.pct) ? ` placeholder="?" title="Nessun e1RM stimato per ${esc(x.name || "questo esercizio")} nelle 12 settimane prima: servono serie con kg, max 10 rip e RPE ≥ 7 (o RIR ≤ 3)"` : "")(pctKg(S.editor.email, x, x.name, s, S.editor.w.date || TODAY())) : ""}${(c === "time" || c === "height") && !s[c] && S.editor?.email ? (q => q && q.col === c ? ` placeholder="${q.v == null ? "?" : "≈ " + pbFmt(q)}" title="${esc(pbTip(q))}"` : "")(pbTarget(S.editor.email, x, x.name, s, S.editor.w.date || TODAY())) : ""}></td>`)).join("")}
-        <td class="ra">${cc ? "" : `${clBtns(j, s)}<button class="btn ghost sm" data-act="set-dup" data-i="${i}" data-j="${j}" title="Duplica serie" aria-label="Duplica serie ${j+1}">${ICON.dup}</button><button class="btn ghost sm" data-act="set-rm" data-i="${i}" data-j="${j}" title="Elimina serie">✕</button>`}</td></tr>`).join("")}
+        <td class="ra">${cc ? "" : `${CX ? "" : clBtns(j, s)}<button class="btn ghost sm" data-act="set-dup" data-i="${i}" data-j="${j}" title="Duplica serie" aria-label="Duplica serie ${j+1}">${ICON.dup}</button><button class="btn ghost sm" data-act="set-rm" data-i="${i}" data-j="${j}" title="Elimina serie">✕</button>`}</td></tr>`).join("")}
     </tbody></table></div>
     ${x.sets.some(s => s.type) ? `<div class="tlegend">${Object.entries(SET_TYPES).filter(([k]) => x.sets.some(s => s.type === k)).map(([k,v]) => `<span>${typeBadge(k)} ${v.l}</span>`).join("")}</div>` : ""}
-    <div class="row">${!cc && S.editor && ssGroups(S.editor.w.exercises).find(g => g.includes(i))?.length === 1 ? `<button type="button" class="btn sm ghost" data-act="ex-solo-circ" data-i="${i}" title="Per un circuito di un solo esercizio: AMRAP (es. 5′ max burpees), EMOM, a tempo…">⟳ Circuito / AMRAP</button>` : ""}${cc ? "" : `<span class="lbl">Serie</span><span class="stepper"><button data-act="set-minus" data-i="${i}" aria-label="Togli serie">−</button><span class="num">${x.sets.length}</span><button data-act="set-plus" data-i="${i}" aria-label="Aggiungi serie">+</button></span>`}${!cc && x.name && ((x.cols || []).some(c => c === "rpe" || c === "rir") || isField(x, x.name)) ? (a => `<label class="rpm" title="Come l'atleta dà l'RPE: in ogni serie, oppure un voto solo a fine fase (le fasi della Struttura degli stimoli). Con 'a fine fase' l'RPE delle righe resta la tua intenzione, in grigio"><span class="lbl">RPE atleta</span><select class="in" data-bind="exercises.${i}.rpeMode" aria-label="Come l'atleta dà l'RPE">
+    <div class="row">${!cc && !CX && S.editor && ssGroups(S.editor.w.exercises).find(g => g.includes(i))?.length === 1 ? `<button type="button" class="btn sm ghost" data-act="ex-solo-circ" data-i="${i}" title="Per un circuito di un solo esercizio: AMRAP (es. 5′ max burpees), EMOM, a tempo…">⟳ Circuito / AMRAP</button>` : ""}${!cc && !CX && x.name ? `<button type="button" class="btn sm ghost" data-act="ex-cx" data-i="${i}" title="Complex: aggiungi un altro movimento da fare di fila, senza mollare il bilanciere (es. hang pull + hang clean)">+ Complex</button>` : ""}${cc ? "" : `<span class="lbl">Serie</span><span class="stepper"><button data-act="set-minus" data-i="${i}" aria-label="Togli serie">−</button><span class="num">${x.sets.length}</span><button data-act="set-plus" data-i="${i}" aria-label="Aggiungi serie">+</button></span>`}${!cc && x.name && ((x.cols || []).some(c => c === "rpe" || c === "rir") || isField(x, x.name)) ? (a => `<label class="rpm" title="Come l'atleta dà l'RPE: in ogni serie, oppure un voto solo a fine fase (le fasi della Struttura degli stimoli). Con 'a fine fase' l'RPE delle righe resta la tua intenzione, in grigio"><span class="lbl">RPE atleta</span><select class="in" data-bind="exercises.${i}.rpeMode" aria-label="Come l'atleta dà l'RPE">
         <option value="" ${x.rpeMode ? "" : "selected"}>Automatico · ${a === "phase" ? "a fine fase" : "per serie"}</option><option value="set" ${x.rpeMode === "set" ? "selected" : ""}>Per serie</option><option value="phase" ${x.rpeMode === "phase" ? "selected" : ""}>A fine fase</option><option value="phaseR" ${x.rpeMode === "phaseR" ? "selected" : ""}>A fine fase · chiedi sempre l'RPE</option></select></label>`)(isField(x, x.name) ? "phase" : "set") : ""}
       <input class="in grow" style="min-width:200px" aria-label="Nota / focus dell'esercizio" data-bind="exercises.${i}.notes" value="${esc(x.notes||"")}" placeholder="Nota / focus per l'atleta (es. arriva al cono, piedi silenziosi)"></div>
     ${x.name ? altsRowHtml(x, i, lib) : ""}
@@ -6334,7 +6377,7 @@ function closeVideo(){ try { if (document.fullscreenElement) document.exitFullsc
 /* ---------- PROGRESSIONE: le ultime volte di questo atleta su questo esercizio (previsto accanto a eseguito) ---------- */
 const fmt1 = v => fmtN(v, Number.isInteger(v) ? 0 : 1);
 /* massimale stimato (Epley con le ripetizioni "in riserva"): kg × (1 + (reps + RIR) / 30); RIR = 10 − RPE se c'è l'RPE */
-function e1rm(r){ if (hasClRes(r)) return clE1(r, e1rm); const kg = numv(r.kg), reps = numv(r.reps); if (!kg || !reps || reps > 15) return null;
+function e1rm(r){ if (String(r?.cxr ?? "").trim()) return null; if (hasClRes(r)) return clE1(r, e1rm); const kg = numv(r.kg), reps = numv(r.reps); if (!kg || !reps || reps > 15) return null;
   const q = setRpe(r); const rir = q ? Math.max(0, 10 - q.v) : 0; return kg * (1 + (reps + rir) / 30); }
 /* indicatore di progresso della seduta per quell'esercizio: massimale stimato, altezza, distanza, tempo migliore o ripetizioni totali */
 function sessMetric(sets, cols){
@@ -7461,6 +7504,7 @@ function fixResults(i){
       ${resOrder(x, rows).map((j, pos) => { const r = rows[j] || {}, p = x.sets[j] || {}, K = Math.max(isCl(p) ? p.cl.length : 0, Array.isArray(r.cl) ? r.cl.length : 0), ex = j >= x.sets.length; return `<tr class="${ex ? "fxex" : ""}"><td class="faint n">${ex ? `<span class="sgrip" data-fxgrip="${j}" title="Serie extra: trascina il numero per spostarla dove è stata fatta"><i class="gi">${ICON.grip}</i>${pos+1}</span><small>extra</small>` : pos+1}${K > 1 ? "<small>cluster</small>" : ""}</td>
         ${cols.map(c => K > 1 && (c === "reps" || clPer(x, c)) && c !== "side"   // serie cluster: un campo per cluster, uno sotto l'altro
           ? `<td><div class="cst">${Array.from({length: K}, (_, k) => `<input data-fx="${j}|${c}|${k}" inputmode="${COLS[c].txt ? "text" : "decimal"}" value="${esc(r.cl?.[k]?.[c] || "")}" placeholder="${esc(p.cl?.[k]?.[c] || "–")}" aria-label="${COLS[c].l} serie ${j+1} cluster ${k+1}">`).join("")}</div></td>`
+          : c === "reps" && isCx(x) ? `<td><input class="cxr" data-fx="${j}|cxr" inputmode="tel" value="${esc(r.cxr || "")}" placeholder="${esc(cxNorm(p.cxr) || "–")}" aria-label="Reps per movimento serie ${j+1}" title="Una cifra per movimento: ${esc(x.cx.join(" + "))}"></td>`   // complex: "1+1"
           : c === "side"
           ? `<td><select data-fx="${j}|side" data-plan="${esc(p.side || "")}" aria-label="Lato serie ${j+1}">${[...new Set([...SIDES, r.side||""])].map(v => `<option value="${esc(v)}" ${(r.side||"")===v?"selected":""}>${esc(SIDE_LBL[v] ?? v)}</option>`).join("")}</select></td>`
           : COLS[c].pick && pickOpts(c).length ? `<td>${fxPick(c, j, r[c], p[c])}</td>`   // parametro con menu (RPE, RIR, esecuzione, esito…): lo stesso menu dell'atleta, con le spiegazioni
@@ -7494,6 +7538,7 @@ function fixResults(i){
     $("#fx-no").onclick = () => $("#confirm").innerHTML = "";
     f.onsubmit = async e => { e.preventDefault(); read();
       rows.forEach(r => { if (Array.isArray(r?.cl)) { r.cl = r.cl.map(q => Object.fromEntries(Object.entries(q || {}).filter(([, v]) => v !== ""))); if (hasClRes(r)) clAgg(x, r); else delete r.cl; } });
+      if (isCx(x)) rows.forEach(r => { if (!r) return; if (String(r.cxr ?? "").trim()) { r.cxr = cxNorm(r.cxr); r.reps = cxSum(r.cxr); } else if ("cxr" in r) { r.cxr = ""; r.reps = ""; } });   // complex: reps = somma
       rows = rows.map((r, j) => { const o = {}; Object.entries(r).forEach(([k,v]) => { if (k === "done" ? v : v !== "") o[k] = v; });
         if (j < x.sets.length || o.at == null || o.at >= x.sets.length) delete o.at;   // "at" solo per le serie extra spostate
         if (!("done" in o) && Object.keys(o).some(k => k !== "at")) o.done = true; if (o.done === false) delete o.done; return o; });
@@ -7714,7 +7759,7 @@ async function workoutPdf(sig){
       const hasT = x.sets.some(s => s.type); x.sets.forEach(s => s.type && typesUsed.add(s.type));
       if (cols.length && x.sets.length) {
         const gcx = circOfGroup(exs, g); const head = [gcx ? (amrapReps(gcx) ? "" : gcx.fmt === "amrap" ? "Per giro" : "Giro") : "Serie", ...(hasT ? ["Tipo"] : []), ...cols.map(c => { const u = COLS[c]?.u; return pdfT(COLS[c]?.l || c) + (u && u !== "%" && u.toLowerCase() !== (COLS[c]?.l || "").toLowerCase() ? ` (${u})` : ""); })];
-        const body = x.sets.map((s, j) => [gcx?.fmt === "amrap" ? "" : String(j + 1), ...(hasT ? [s.type || ""] : []), ...cols.map(c => pdfT(c === "side" && s[c] ? ({Dx: "Solo Dx", Sx: "Solo Sx", "Dx+Sx": "Dx + Sx"}[s[c]] || s[c]) : s[c] || "-"))]);
+        const body = x.sets.map((s, j) => [gcx?.fmt === "amrap" ? "" : String(j + 1), ...(hasT ? [s.type || ""] : []), ...cols.map(c => pdfT(c === "side" && s[c] ? ({Dx: "Solo Dx", Sx: "Solo Sx", "Dx+Sx": "Dx + Sx"}[s[c]] || s[c]) : c === "reps" && String(s.cxr ?? "").trim() ? cxNorm(s.cxr) : s[c] || "-"))]);
         doc.autoTable({startY: y + 1, head: [head], body, margin: {left: M, right: M}, theme: "grid", tableWidth: Math.min(CW, 14 + (hasT ? 10 : 0) + cols.length * 26),
           styles: {font: "helvetica", fontSize: 9.5, cellPadding: {top: 1.6, bottom: 1.6, left: 2, right: 2}, halign: "center", lineColor: LINE, lineWidth: 0.2, textColor: INK},
           headStyles: {fillColor: [242, 244, 247], textColor: MUTED, fontStyle: "bold", fontSize: 8.5},
@@ -7723,6 +7768,7 @@ async function workoutPdf(sig){
             if (hasT && d.section === "body" && d.column.index === 1) { const t = PDF_TYPE_COL[d.cell.raw]; if (t) { d.cell.styles.fillColor = hexRgb(t.bg); d.cell.styles.textColor = hexRgb(t.fg); d.cell.styles.fontStyle = "bold"; } } }});
         y = doc.lastAutoTable.finalY + 5; }
       else y += 3;
+      if (isCx(x)) para("Complex:", `${x.cx.join(" -> ")}, uno dopo l'altro senza appoggiare il bilanciere, stesso carico. Recupero solo alla fine. Reps: una cifra per movimento.`);
       if ((x.notes || "").trim()) para("Nota / focus:", x.notes.trim());
       if ((lib?.notes || "").trim()) para("Indicazioni:", lib.notes.trim(), {c: MUTED});
       const alts = altsOf(x).filter(n => n && !sameName(n, x.name)); if (alts.length) para("Se non puoi farlo:", alts.join(", "), {c: MUTED});
@@ -7742,18 +7788,18 @@ async function workoutPdf(sig){
   await deliverFile(blob, name, w.title || "Allenamento");
 }
 /* libreria esercizi divisa per pattern (o categoria): si apre dal pulsante ☰ accanto al nome dell'esercizio */
-function exPickOpen(btn){ S.expI = +btn.dataset.i; S.expQ = ""; S.expMode ??= "pattern"; if (S.expMode === "cat") S.expMode = "stim"; let el = $("#exp");
+function exPickOpen(btn){ S.expI = +btn.dataset.i; S.expK = btn.dataset.k != null ? +btn.dataset.k : null; S.expQ = ""; S.expMode ??= "pattern"; if (S.expMode === "cat") S.expMode = "stim"; let el = $("#exp");
   if (!el) { el = document.createElement("div"); el.id = "exp"; el.className = "exp"; document.body.appendChild(el);
     document.addEventListener("pointerdown", ev => { const p = $("#exp"); if (p && !p.hidden && !p.contains(ev.target) && !ev.target.closest(".expick")) exPickClose(); });
     document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("#exp")?.hidden) { ev.stopPropagation(); exPickClose(); } }, true); }
   el.hidden = false; exPickDraw();
-  const r = btn.closest(".ex-head").querySelector("input.nm").getBoundingClientRect(), h = Math.min(420, innerHeight - 24);
+  const r = (btn.closest(".nmwrap") || btn.closest(".ex-head")).querySelector("input.nm").getBoundingClientRect(), h = Math.min(420, innerHeight - 24);
   el.style.width = Math.max(300, Math.min(440, r.width + 40)) + "px"; el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + "px";
   el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(12, r.top - h - 6) : r.bottom + 6) + "px"; el.style.maxHeight = h + "px";
   setTimeout(() => el.querySelector("input")?.focus(), 20); }
 function exPickClose(){ const el = $("#exp"); if (el) el.hidden = true; }
 function exPickDraw(){ const el = $("#exp"); if (!el) return; const q = (S.expQ || "").trim().toLowerCase(), key = S.expMode === "stim" ? "stim" : "pattern";
-  const cur = S.editor?.w?.exercises?.[S.expI]?.name || "";
+  const cur = (q => S.expK != null ? q?.cx?.[S.expK] : q?.name)(S.editor?.w?.exercises?.[S.expI]) || "";
   /* per pattern: l'abilità; senza abilità lo schema/pattern principale ★ (come nella Progressione); "Senza pattern" = né abilità né schemi */
   /* per stimolo: lo stimolo proposto della scheda (come lo mostra la scheda), nell'ordine della Struttura degli stimoli; in fondo "Senza stimolo proposto" */
   const patOf = e => e.pattern || movKeyLbl(e.name) || "", stOf = e => exprLbl(stim0Of(e)) || "";
@@ -7962,11 +8008,16 @@ function roHtml(v){ const t = v || "–"; return t.length > 8 ? `<div class="ro 
 /* una casella da compilare (o l'indicazione del coach) di una serie / giro: la stessa funzione per esercizi normali e circuiti, così si comportano uguale */
 function logCellHtml(x, c, j, s, rr, sg, unit = "serie", k = null){
   if (!COLS[c].log) return roHtml(s[c]);
+  if (c === "reps" && isCx(x) && k == null) return `<input class="cxr" inputmode="tel" aria-label="Ripetizioni per movimento ${unit} ${j+1}" data-r="${x.id}|${j}|cxr" value="${esc(rr.cxr || "")}" placeholder="${esc(cxNorm(s.cxr) || x.cx.map(() => 1).join("+"))}">`;   // complex: "1+1" (una cifra per movimento)
   if (c === "side") { const v = rr.side || ""; const has = k => v.split("+").includes(k), plan = k => new RegExp(k, "i").test(s.side || "");
     return `<span class="side-in" title="${s.side ? "Da fare: "+esc(SIDE_LBL[s.side] ?? s.side) : "Lato"}">${["Sx","Dx"].map(k => `<button class="${has(k)?"on":""} ${plan(k) && !has(k) ? "plan" : ""}" data-act="a-side" data-x="${x.id}" data-j="${j}" data-v="${k}" aria-pressed="${has(k)}" aria-label="Lato ${k==="Dx"?"destro":"sinistro"} ${unit} ${j+1}">${k}</button>`).join("")}</span>`; }
   if (COLS[c].pick && pickOpts(c).length) return pickCell(c, x.id, j, rr[c], s[c], k);
   return `<input inputmode="${COLS[c].txt ? "text" : "decimal"}" aria-label="${esc(COLS[c].l)} ${unit} ${j+1}${k != null ? " cluster " + (k+1) : ""}" data-r="${x.id}|${j}|${c}${k != null ? "|" + k : ""}" value="${esc(rr[c]||"")}" placeholder="${esc(s[c] || (c === "kg" && sg?.kg != null ? "≈ " + fmtN(sg.kg, 1) : sg?.col === c && sg.v != null ? pbFmt(sg) : "–"))}">`;
 }
+/* complex lato atleta: i movimenti in ordine, ognuno con il suo video, e come si esegue */
+function cxInfoHtml(x){ const R = [...new Set(x.sets.map(s => cxNorm(s.cxr)).filter(Boolean))], p = R.length === 1 ? cxParts(R[0]) : null;
+  return `<div class="info cxinfo"><div class="cxl ${x.cx.length > 3 ? "cx4" : x.cx.length > 2 ? "cx3" : ""}">${x.cx.map((n, k) => { const l = libByName(n); return `<span class="cxm">${p ? `<b>${p[k] ?? ""}</b> ` : ""}${esc(n)}${l?.video ? (videoEmbed(l.video) ? `<button type="button" class="vbtn" data-act="video" data-u="${esc(l.video)}" data-t="${esc(n)}" title="Guarda il video: ${esc(n)}" aria-label="Video: ${esc(n)}">▶</button>` : `<a class="vbtn" href="${esc(l.video)}" target="_blank" rel="noopener" title="Guarda il video: ${esc(n)}" aria-label="Video: ${esc(n)}">▶</a>`) : ""}</span>`; }).join(`<span class="cxar">→</span>`)}</div>
+    <div class="faint">Complex: i movimenti uno dopo l'altro, <b>senza appoggiare il bilanciere</b>, stesso carico. Recuperi solo alla fine. Nelle reps una cifra per movimento${p ? "" : ` (es. ${x.cx.map(() => 1).join("+")})`}.</div></div>`; }
 function athExHtml(w, x, label, res, compact){
   const logCols = x.cols.filter(c => COLS[c].log), tcols = x.cols.filter(c => c !== "pi" && !(!compact && isPhaseMode(x, exName(w, x)) && ["rpe", "rir", "ex"].includes(c) && !x.sets.some(st => String(st[c] ?? "").trim())));   // colonne solo del coach vuote (es. RPE non prescritto nel campo): non si mostrano   // la pausa intra è scritta sopra la tabella e accanto ai cluster
   const infoCols = tcols.filter(c => !COLS[c].log), hasCl = !compact && x.sets.some(isCl);
@@ -7992,6 +8043,7 @@ function athExHtml(w, x, label, res, compact){
     ${sw ? `<div class="swinfo"><span>↔ Al posto di <b>${esc(x.name)}</b>${swapWhy(sw) ? ` · ${esc(swapWhy(sw))}` : ""}</span><button class="btn sm ghost" data-act="a-unswap" data-x="${x.id}">Annulla cambio</button></div>` : ""}
     ${compact ? `<div class="sc cscheme">${circGridHtml(x, compact === "amrapreps", compact === "amrap")}</div>` : ""}
     ${sideHint && compact !== "light" ? (sd => `<div class="info sidehint">${sd?.both ? `<b>Ogni serie con tutti e due i lati:</b> fai le ripetizioni con il destro e con il sinistro, e segna <b>Sx</b> e <b>Dx</b>.` : `<b>Lato:</b> ${esc(sd?.how || sd?.txt || sideHint)} — ogni serie con il lato indicato (quello contornato); segna quello che hai fatto.`}</div>`)(sideSummary(x.sets)) : ""}
+    ${isCx(x) && !sw ? cxInfoHtml(x) : ""}
     ${x.notes ? `<div class="info"><b>Nota / focus:</b> ${esc(x.notes)}</div>` : ""}${!compact && exHas(x) ? exIntroHtml(w, x, em) : ""}
     ${sugTxt ? `<div class="info"><b>Kg consigliati:</b> ${sugTxt} <span class="faint">(dal tuo e1RM stimato: ${fmtN(sug.find(q => q && q.kg != null).ref.v, 1)} kg)</span></div>` : ""}
     ${pbTxt ? `<div class="info"><b>${pbOk[0].k === "spr" ? "Tempo obiettivo" : "Misura obiettivo"}:</b> ${pbTxt} <span class="faint">(dal tuo ${pbOk[0].k === "spr" ? "miglior tempo: " + fmtN(pbOk[0].ref.v, 2) + " s" : "miglior salto: " + fmtN(pbOk[0].ref.v, 1) + " cm"})</span></div>` : ""}
@@ -8347,6 +8399,20 @@ const ACT = {
     const was = c.fmt; c.fmt = t.dataset.v; if (c.fmt === "amrap") circSync(a, g, 1); else if (was === "amrap") circSync(a, g, 3);
     markDirty(); drawEditor(); },
   "circ-count"(t){ const c = S.editor.w.exercises[+t.dataset.i].circ; if (c) { c.count = t.dataset.v; markDirty(); drawEditor(); } },
+  "ex-cx"(t){ const x = S.editor.w.exercises[+t.dataset.i]; if (!x?.name || isCx(x)) return;
+    if (x.sets.some(isCl) && !confirm("Le serie cluster tornano serie normali: nel complex non ci sono i cluster. Continuo?")) return;
+    x.sets.forEach(st => { if (isCl(st)) { clSync(x, st); delete st.cl; delete st.pi; } });
+    x.cx = [x.name, ""]; ["reps", "kg"].reverse().forEach(c => { if (!(x.cols ||= []).includes(c)) x.cols.unshift(c); });
+    x.sets.forEach(st => { st.cxr = "1+1"; st.reps = "2"; }); delete x.alts; markDirty(); drawEditor();
+    setTimeout(() => document.querySelector(`.ex-head .expick[data-i="${t.dataset.i}"][data-k="1"]`)?.click(), 30); },
+  "cx-add"(t){ const i = +t.dataset.i, x = S.editor.w.exercises[i]; if (!isCx(x)) return; x.cx.push("");
+    x.sets.forEach(st => { const p = cxParts(st.cxr); if (p) { st.cxr = [...p, 1].join("+"); st.reps = cxSum(st.cxr); } }); x.name = cxName(x); markDirty(); drawEditor();
+    setTimeout(() => document.querySelector(`.ex-head .expick[data-i="${i}"][data-k="${x.cx.length - 1}"]`)?.click(), 30); },
+  "cx-rm"(t){ const i = +t.dataset.i, k = +t.dataset.k, x = S.editor.w.exercises[i]; if (!isCx(x)) return;
+    if (x.cx.length <= 2) return ACT["cx-off"]({dataset: {i, keep: 1 - k}});
+    x.cx.splice(k, 1); x.sets.forEach(st => { const p = cxParts(st.cxr); if (p && p.length > k) { p.splice(k, 1); st.cxr = p.join("+"); st.reps = cxSum(st.cxr); } }); x.name = cxName(x); markDirty(); drawEditor(); },
+  "cx-off"(t){ const x = S.editor.w.exercises[+t.dataset.i]; if (!isCx(x)) return; const k = +(t.dataset.keep ?? 0);
+    x.name = String(x.cx[k] || x.cx.find(Boolean) || "").trim(); x.sets.forEach(st => { const p = cxParts(st.cxr); if (p) st.reps = String(p[k] ?? p[0]); delete st.cxr; }); delete x.cx; markDirty(); drawEditor(); },
   "ex-solo-circ"(t){ const x = S.editor.w.exercises[+t.dataset.i]; x.circ = {fmt: "amrap", count: "reps", min: "5", log: "full", rest: "", work: "40", pause: "20", solo: true};
     x.sets = [x.sets[0] || Object.fromEntries((x.cols || []).map(c => [c, ""]))]; markDirty(); drawEditor(); },
   "circ-log"(t){ const c = S.editor.w.exercises[+t.dataset.i].circ; if (c) { c.log = t.dataset.v; markDirty(); drawEditor(); } },
@@ -8468,7 +8534,7 @@ const ACT = {
     G.sess = null; toast("Copiata: ora cambia i numeri e applica"); drawProg(); },
   "ex-pick"(t, e){ e?.stopPropagation?.(); exPickOpen(t); },
   "exp-mode"(t, e){ e?.stopPropagation?.(); S.expMode = t.dataset.v; exPickDraw(); },
-  "exp-go"(t, e){ e?.stopPropagation?.(); const inp = document.querySelector(`.ex-head input.nm[data-i="${S.expI}"]`); exPickClose(); if (!inp) return;
+  "exp-go"(t, e){ e?.stopPropagation?.(); const inp = document.querySelector(`.ex-head input.nm[data-i="${S.expI}"]${S.expK != null ? `[data-k="${S.expK}"]` : ""}`); exPickClose(); if (!inp) return;
     inp.value = t.dataset.n; inp.dispatchEvent(new Event("input", {bubbles: true})); inp.dispatchEvent(new Event("change", {bubbles: true})); markDirty(); },
   "ps-met"(t){ S.prog.sm = t.dataset.v; S.prog.psPop = null; drawProg(); },
   "ps-ref"(t){ const G = S.prog, v = t.dataset.v; G.psRef = v === "mov" ? (G.movRef || "stim") : v; if (v === "stim" || v === "pat") G.movRef = v; drawProg(); },
@@ -8562,6 +8628,7 @@ const ACT = {
     w.results ??= {}; const r = (w.results[x.id] ??= []); while (r.length <= j) r.push({});
     const row = r[j]; row.done = !row.done;
     if (row.done) x.cols.filter(c => COLS[c].log).forEach(c => { if (!row[c] && x.sets[j]?.[c] && !/[-–/]/.test(x.sets[j][c])) row[c] = x.sets[j][c]; });
+    if (row.done && isCx(x) && !String(row.cxr ?? "").trim() && cxParts(x.sets[j]?.cxr)) { row.cxr = cxNorm(x.sets[j].cxr); row.reps = cxSum(row.cxr); }   // complex: le reps previste per movimento
     if (row.done && isCl(x.sets[j])) { row.cl ??= []; x.sets[j].cl.forEach((q, k) => { const rq = (row.cl[k] ??= {});   // serie cluster: i cluster vuoti prendono i valori previsti
       x.cols.filter(c => COLS[c].log && (c === "reps" || clPer(x, c))).forEach(c => { if (!String(rq[c] ?? "").trim() && q?.[c] && !/[-–/]/.test(q[c])) rq[c] = q[c]; }); }); clAgg(x, row); }
     scheduleSave(); const y = scrollY; renderWorkout(); scrollTo(0, y); },
@@ -8668,6 +8735,8 @@ document.addEventListener("input", e => {
     { const m = t.dataset.bind.match(/^exercises\.(\d+)\.sets\.(\d+)\.(pct|kg)$/); if (m) edKgHint(+m[1], +m[2]); }
     { const m = t.dataset.bind.match(/^exercises\.(\d+)\.sets\.(\d+)\.(pbest|time|height|dist)$/); if (m) edPbHint(+m[1], +m[2]); }   // % del migliore → tempo / misura obiettivo   // %1RM → kg consigliati subito, senza salvare
     { const m = t.dataset.bind.match(/^exercises\.(\d+)\.sets\.(\d+)\.cl\./); if (m) { const x = S.editor.w.exercises[+m[1]]; clSync(x, x.sets[+m[2]]); } }   // cluster: reps della serie = somma
+    { const m = t.dataset.bind.match(/^exercises\.(\d+)\.sets\.(\d+)\.cxr$/); if (m) { const st = S.editor.w.exercises[+m[1]].sets[+m[2]]; st.reps = cxSum(st.cxr); t.classList.toggle("bad", !!String(st.cxr).trim() && cxParts(st.cxr)?.length !== S.editor.w.exercises[+m[1]].cx.length); } }   // complex: reps = somma
+    { const m = t.dataset.bind.match(/^exercises\.(\d+)\.cx\.\d+$/); if (m) { const x = S.editor.w.exercises[+m[1]]; x.name = cxName(x); } }   // complex: nome = movimenti uniti da +
     return; }
   if (t.dataset.xnote) { const w = athleteWorkout(); if (!w || S.user?.preview) return; (w.exNotes ??= {})[t.dataset.xnote] = t.value; w._xnDirty = true; scheduleSave(); return; }
   if (t.dataset.r && t.tagName === "SELECT") { const o = t.selectedOptions[0], box = t.closest(".pick");   // menu RPE/RIR: aggiorno il numero mostrato
@@ -8676,6 +8745,7 @@ document.addEventListener("input", e => {
     while (r.length <= +j) r.push({}); const v = (COLS[c]?.txt || c === "time" && xid.endsWith("~c")) ? t.value : t.value.replace(",", ".");
     if (k != null) { const row = r[+j]; row.cl ??= []; while (row.cl.length <= +k) row.cl.push({}); row.cl[+k][c] = v; const x = w.exercises.find(q => q.id === xid); if (x) clAgg(x, row); }   // valore di un cluster
     else r[+j][c] = v;
+    if (c === "cxr") { r[+j].cxr = v.replace(/\s/g, ""); r[+j].reps = cxSum(v); }   // complex: reps = somma delle reps dei movimenti
     if (xid.endsWith("~c")) { const g = ssGroups(w.exercises).find(g => w.exercises[g[0]].id + "~c" === xid); if (g && w.exercises[g[0]].circ?.fmt === "amrap") circAmrapApply(w, w.exercises, g); }
     scheduleSave(); return; }
   if (t.dataset.input === "tpl-q") { S.tplQuery = t.value; const pos = t.selectionStart; renderView(); const q = $("#tpl-q"); q.focus(); q.setSelectionRange(pos,pos); return; }
@@ -8748,6 +8818,7 @@ document.addEventListener("change", async e => {
     const cur = altsOf(x); if (!cur.some(a => sameName(a, name))) x.alts = [...cur, name];
     markDirty(); return setTimeout(() => { if (S.editor) drawEditor(); }, 0); }
   if (k === "ps-swap") { const G = S.prog; (G.psSwap ??= {})[t.dataset.y] = t.value; return; }
+  if (k === "cx-name") { const x = S.editor.w.exercises[+t.dataset.i]; x.name = cxName(x); markDirty(); return setTimeout(() => { if (S.editor) drawEditor(); }, 0); }
   if (k === "ex-name") { const x = S.editor.w.exercises[+t.dataset.i]; const lib = libByName(t.value); delete x.alts;
     const blank = x.sets.every(s => Object.values(s).every(v => !v));
     if (lib && blank && lib.cols?.length) { x.cols = [...lib.cols]; x.sets = x.sets.map(() => Object.fromEntries(lib.cols.map(c => [c, ""]))); }

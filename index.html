@@ -1587,6 +1587,22 @@ const COLS_REAL = {...BASE_COLS};
 const COLS = new Proxy(COLS_REAL, {get: (t, k) => t[k] ?? (typeof k === "string" && k.startsWith("c_") ? {l: "Parametro", u: "", log: 1, txt: 1} : undefined)});
 let COL_KEYS = Object.keys(COLS_REAL);
 const pickable = () => COL_KEYS.filter(k => !COLS_REAL[k].archived);
+/* ORDINE DEI PARAMETRI LEGATO ALL'ESERCIZIO: quando nell'editor sposti i parametri di un esercizio della libreria, la sua scheda se lo ricorda
+   (l.cols nello stesso ordine + l.ord = ordine anche dei parametri aggiunti a mano, che non sono nella scheda). La prossima volta l'esercizio arriva già in ordine
+   e un parametro aggiunto va al posto in cui l'avevi messo l'ultima volta (se non l'hai mai messo: in fondo, come prima). */
+function ordMerge(main, extra){ const o = [...new Set(main || [])];   // main comanda; i tasti solo in extra si mettono dopo quello che li precedeva in extra
+  (extra || []).forEach((k, j) => { if (o.includes(k)) return; let p = j - 1; while (p >= 0 && !o.includes(extra[p])) p--; o.splice(p < 0 ? 0 : o.indexOf(extra[p]) + 1, 0, k); }); return o; }
+const libOrd = name => { const l = libByName(name); return l ? ordMerge(l.cols, l.ord) : []; };
+function sortCols(cols, name){ const o = libOrd(name), r = k => { const i = o.indexOf(k); return i < 0 ? 1e3 : i; };
+  return [...new Set(cols || [])].map((k, j) => [k, j]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map(q => q[0]); }
+function insertCol(cols, c, name){ cols = [...(cols || [])]; if (cols.includes(c)) return cols; const o = libOrd(name), rc = o.indexOf(c);
+  if (rc < 0) { const at = c === "pi" ? cols.indexOf("rest") : -1; at >= 0 ? cols.splice(at, 0, c) : cols.push(c); return cols; }   // mai usato con questo esercizio: in fondo (la pausa intra prima del recupero)
+  const at = cols.findIndex(k => o.indexOf(k) > rc); at < 0 ? cols.push(c) : cols.splice(at, 0, c); return cols; }
+/* dopo uno spostamento nell'editor: la scheda dell'esercizio ricorda l'ordine (salvataggio silenzioso, con un avviso) */
+async function colRemember(x){ if (isCx(x)) return; const l = libByName(x.name); if (!l) return;
+  const ord = ordMerge(x.cols, ordMerge(l.cols, l.ord)), cols = ord.filter(k => (l.cols || []).includes(k));
+  if (JSON.stringify(ord) === JSON.stringify(l.ord || []) && JSON.stringify(cols) === JSON.stringify(l.cols || [])) return;
+  l.ord = ord; l.cols = cols; try { await DB.saveExercise(clone(l)); toast(`Ordine ricordato per «${l.name}»`); } catch(e) { console.warn(e); } }
 function applyParams(list){
   Object.keys(COLS_REAL).forEach(k => { if (k in BASE_COLS) COLS_REAL[k] = {...BASE_COLS[k]}; else delete COLS_REAL[k]; });
   (list || []).forEach(p => { if (p.key in BASE_COLS) {   // parametro di base modificato dal coach: cambia nome, unità, chi lo compila, nascosto (la chiave resta, i calcoli non cambiano)
@@ -3936,7 +3952,7 @@ function drawExDialog(){
     if (x) { x.name = lib.name; delete x.alts;
       if (lib.cols.length && lib.cols.join() !== x.cols.join()) {   // parametri scelti nella scheda → anche in questo esercizio
         x.sets = x.sets.map(st => { const n = Object.fromEntries(lib.cols.map(c => [c, st[c] || ""])); if (st.type) n.type = st.type; return n; });
-        x.cols = [...lib.cols]; }
+        x.cols = sortCols(lib.cols, lib.name); }
       markDirty(); }
     const ed = S.exDlg?.edit; closeExDialog(); toast(takeRenMsg(ed ? "Esercizio aggiornato" : "Aggiunto alla libreria")); if (S.editor) drawEditor(); };
 }
@@ -5770,7 +5786,7 @@ async function viewData(m){
    ===================================================================== */
 function newExercise(name=""){
   const lib = libByName(name);
-  const cols = lib?.cols?.length ? [...lib.cols] : ["reps","kg"];
+  const cols = lib?.cols?.length ? sortCols(lib.cols, name) : ["reps","kg"];
   return {id: uid(), block:"", name, notes:"", cols, sets:[Object.fromEntries(cols.map(c=>[c,""]))]};
 }
 function unlinkAround(a, i){ const x = a[i]; if (!x) return; if (x.ss) { x.ss = false; } if (a[i+1]?.ss) { a[i+1].ss = false; a[i+1].block = a[i+1].block || x.block; } }
@@ -8434,7 +8450,7 @@ const ACT = {
   "circ-log"(t){ const c = S.editor.w.exercises[+t.dataset.i].circ; if (c) { c.log = t.dataset.v; markDirty(); drawEditor(); } },
   "circ-rounds"(t){ const a = S.editor.w.exercises, i = +t.dataset.i, g = ssGroups(a).find(g => g[0] === i); if (!g) return;
     circSync(a, g, Math.min(30, Math.max(1, a[i].sets.length + +t.dataset.d))); markDirty(); drawEditor(); },
-  "col-mv"(t){ const x = S.editor.w.exercises[+t.dataset.i]; const k = +t.dataset.k, d = +t.dataset.d; const c = x.cols; if (!c[k+d]) return; [c[k], c[k+d]] = [c[k+d], c[k]]; markDirty(); drawEditor(); },
+  "col-mv"(t){ const x = S.editor.w.exercises[+t.dataset.i]; const k = +t.dataset.k, d = +t.dataset.d; const c = x.cols; if (!c[k+d]) return; [c[k], c[k+d]] = [c[k+d], c[k]]; markDirty(); drawEditor(); colRemember(x); },
   "ex-tolib"(t){ const i = +t.dataset.i, x = S.editor.w.exercises[i];
     S.exDlg = {i}; S.exEdit = {isNew: true, name: x.name.trim(), category: "", pattern: "", cols: [...x.cols], alts: [], video: "", notes: ""};
     drawExDialog(); setTimeout(() => $("#x-cat")?.focus(), 30); },
@@ -8450,7 +8466,7 @@ const ACT = {
     if (isCl(s)) { clSync(x, s); const f = s.cl[0] || {}; (x.cols || []).filter(c => c !== "reps" && clPer(x, c)).forEach(c => { if (/\//.test(s[c] || "")) s[c] = f[c] ?? ""; }); delete s.cl; delete s.pi; }   // torna serie normale: reps = somma, kg diversi → quelli del primo cluster
     else { const n = numv(s.reps), a = n && n > 1 ? Math.ceil(n / 2) : null, base = Object.fromEntries((x.cols || []).filter(c => c !== "reps" && clPer(x, c)).map(c => [c, s[c] ?? ""]));
       s.cl = [{...base, reps: a ? String(a) : ""}, {...base, reps: a ? String(n - a) : ""}]; clSync(x, s);   // es. 6 reps → 3+3, poi il coach la cambia
-      if (!x.cols.includes("pi")) { const r = x.cols.indexOf("rest"); r >= 0 ? x.cols.splice(r, 0, "pi") : x.cols.push("pi"); } }
+      if (!x.cols.includes("pi")) x.cols = insertCol(x.cols, "pi", x.name); }
     markDirty(); drawEditor(); },
   "cl-rm"(t){ const x = S.editor.w.exercises[+t.dataset.i], s = x?.sets[+t.dataset.j]; if (!isCl(s)) return; s.cl.splice(+t.dataset.k, 1);   // ✕ accanto a C1, C2…: con un solo cluster rimasto la serie torna normale
     if (s.cl.length < 2) { const q = s.cl[0] || {}; (x.cols || []).forEach(c => { if (c !== "reps" && clPer(x, c) && q[c] != null) s[c] = q[c]; }); s.reps = q.reps ?? ""; delete s.cl; delete s.pi; } else clSync(x, s);
@@ -8532,7 +8548,7 @@ const ACT = {
   async "ps-take"(t){ const G = S.prog, w = progW(G, G.wid), RS = w && kindRefOf(G, w).RS, n = t.dataset.n; if (!w || !RS) return;
     const T = psTakeGroups(psSeq(G, w).seq).find(q => sameName(q.name, n)); if (!T) return;
     const y = (RS.exercises || []).find(q => sameName(exName(RS, q), n)) || {}, nn = [...document.querySelectorAll("select[data-take]")].find(e => sameName(e.dataset.take, n))?.value || n;
-    const lib = sameName(nn, n) ? null : libByName(nn), cols0 = y.cols || T.qs[0].cols || [], cols = lib ? (c => lib.lat === "uni" && !c.includes("side") ? [...c, "side"] : c)(lib.cols?.length ? [...lib.cols] : cols0) : cols0;
+    const lib = sameName(nn, n) ? null : libByName(nn), cols0 = y.cols || T.qs[0].cols || [], cols = lib ? (c => lib.lat === "uni" && !c.includes("side") ? insertCol(c, "side", nn) : c)(lib.cols?.length ? sortCols(lib.cols, nn) : cols0) : cols0;
     const setOf = q => { const src = q.s && Object.keys(q.s).length ? q.s : Object.fromEntries(cols0.filter(c => q.r?.[c] != null && q.r[c] !== "").map(c => [c, q.r[c]]));   // serie extra fatta dall'atleta: i suoi valori
       return Object.fromEntries([...cols.map(c => [c, clone(src[c] ?? "")]), ...(src.type ? [["type", src.type]] : []), ...(isCl(src) ? [["cl", clone(src.cl)]] : [])]); };
     const {id, ss, sets, alts, ...rest} = clone(y), x = {...rest, id: uid(), name: lib?.name || nn, block: nextBlock(w.exercises || []), cols, sets: T.qs.map(setOf), ...(lib ? {} : alts ? {alts} : {})};
@@ -8542,7 +8558,7 @@ const ACT = {
     if (G.sess?.wid === w.id) G.sess.sets[x.id] = clone(x.sets); toast(`${x.name} aggiunto in fondo alla seduta`); drawProg(); },
   async "ps-copyref"(t){ const G = S.prog, w = progW(G, G.wid), RS = S.cache[G.email]?.[t.dataset.id]; if (!w || !RS || namedEx(w).length) return;
     const sw = G.psSwap || {}, exs = freshCopy(RS, "").exercises.map((x, k) => { const y = RS.exercises[k], nn = sw[y.id]; if (!nn || sameName(nn, y.name)) return x;
-      const lib = libByName(nn), cols = (c => lib?.lat === "uni" && !c.includes("side") ? [...c, "side"] : c)(lib?.cols?.length ? [...lib.cols] : x.cols);   // esercizio cambiato: stesse serie, con i parametri del nuovo esercizio (i valori in comune restano)
+      const lib = libByName(nn), cols = (c => lib?.lat === "uni" && !c.includes("side") ? insertCol(c, "side", nn) : c)(lib?.cols?.length ? sortCols(lib.cols, nn) : x.cols);   // esercizio cambiato: stesse serie, con i parametri del nuovo esercizio (i valori in comune restano)
       return {...x, name: lib?.name || nn, alts: undefined, cols, sets: x.sets.map(st => Object.fromEntries([...cols.map(c => [c, st[c] ?? ""]), ...(st.type ? [["type", st.type]] : [])]))}; });
     const nw = {...clone(w), exercises: JSON.parse(JSON.stringify(exs)), updatedAt: new Date().toISOString()}; G.psSwap = null;
     if (G.edit && w === S.editor?.w) { w.exercises = nw.exercises; S.editor.dirty = true; G.sess = null; toast("Copiata nell'allenamento: cambia i numeri e poi salvalo"); return drawProg(); }
@@ -8714,7 +8730,7 @@ function dgItems(g){ const t = g.dataset.dg;
   return [...document.querySelectorAll("#modal .modal > .body section.ex")]; }
 function dgDrop(t, i, from, to){ const a = S.editor.w.exercises, x = a[i]; if (from === to) return;
   const mv = arr => { const [q] = arr.splice(from, 1); arr.splice(to, 0, q); };
-  if (t === "col") mv(x.cols);
+  if (t === "col") { mv(x.cols); colRemember(x); }
   else if (t === "cx") { mv(x.cx); x.name = cxName(x);   // anche le reps di ogni serie (e quelle già registrate) seguono il loro movimento: 2+1 → 1+2
     const fix = o => { const p = cxParts(o?.cxr); if (p && p.length === x.cx.length) { mv(p); o.cxr = p.join("+"); } };
     x.sets.forEach(fix); (S.editor.w.results?.[x.id] || []).forEach(fix); }
@@ -8825,13 +8841,13 @@ document.addEventListener("toggle", e => { const d = e.target; if (!d.classList?
 document.addEventListener("change", async e => {
   const t = e.target, k = t.dataset.change; if (!k) return;
   if (k === "fz-ex" && S.editor) { const w = S.editor.w, v = t.value;   // intento esecutivo della fase → st.ex su tutte le serie della fase
-    String(t.dataset.sets || "").split(",").filter(Boolean).forEach(r => { const [xid, j] = r.split(":"), x = w.exercises.find(q => q.id === xid), st = x?.sets?.[+j]; if (!st) return; if (exRng(v)) { st.ex = v; if (!(x.cols || []).includes("ex")) x.cols = [...(x.cols || []), "ex"]; } else delete st.ex; });
+    String(t.dataset.sets || "").split(",").filter(Boolean).forEach(r => { const [xid, j] = r.split(":"), x = w.exercises.find(q => q.id === xid), st = x?.sets?.[+j]; if (!st) return; if (exRng(v)) { st.ex = v; if (!(x.cols || []).includes("ex")) x.cols = insertCol(x.cols, "ex", x.name); } else delete st.ex; });
     setTimeout(() => { markDirty(); drawEditor(); }, 0); return; }
   if (k === "fz-int" && S.editor) { const E = S.editor, w = E.w, v = String(t.value || "").trim().replace(".", ","), C = t.dataset.c === "rir" ? "rir" : "rpe";   // intenzione della fase → RPE (o RIR, se l'esercizio usa il RIR) programmato di tutte le serie della fase
     const prev = [], cols = new Map();
     String(t.dataset.sets || "").split(",").filter(Boolean).forEach(r => { const [xid, j] = r.split(":"), x = w.exercises.find(q => q.id === xid), st = x?.sets?.[+j]; if (!st) return;
       prev.push([st, st[C]]); if (!cols.has(x)) cols.set(x, x.cols);
-      if (v && !(x.cols || []).includes(C)) x.cols = [...(x.cols || []), C]; if (v) st[C] = v; else delete st[C]; });
+      if (v && !(x.cols || []).includes(C)) x.cols = insertCol(x.cols, C, x.name); if (v) st[C] = v; else delete st[C]; });
     /* se si perdono valori (RPE diversi sostituiti, o RPE cancellato) si può annullare per qualche secondo */
     const old = prev.map(([, r]) => String(r ?? "").trim()), lost = new Set(old).size > 1 || (!v && old.some(Boolean));
     setTimeout(() => { markDirty(); drawEditor();
@@ -8864,8 +8880,8 @@ document.addEventListener("change", async e => {
   if (k === "d-season") { const p = (S.plans || []).find(x => x.id === $("#d-season").value); if (p) { dataQ.from = p.start; dataQ.to = planEnd(p); } return renderView(); }
   if (k === "d-q") { dataQ.from = $("#d-from").value || dataQ.from; dataQ.to = $("#d-to").value || dataQ.to; dataQ.who = $("#d-who").value; return renderView(); }
   if (k === "col-add") { const x = S.editor.w.exercises[+t.dataset.i]; const c = t.value; if (!c) return;
-    if (c === "__new") { t.value = ""; return paramDialog(null, key => { x.cols = [...x.cols, key]; x.sets.forEach(s => s[key] = s[key] || ""); markDirty(); drawEditor(); }); }
-    x.cols = [...x.cols, c]; x.sets.forEach(s => s[c] = s[c] || ""); markDirty(); return drawEditor(); }
+    if (c === "__new") { t.value = ""; return paramDialog(null, key => { x.cols = insertCol(x.cols, key, x.name); x.sets.forEach(s => s[key] = s[key] || ""); markDirty(); drawEditor(); }); }
+    x.cols = insertCol(x.cols, c, x.name); x.sets.forEach(s => s[c] = s[c] || ""); markDirty(); return drawEditor(); }
   if (k === "mv-main") { const M = clone(movData()), key = optKey(t.dataset.v); M.skill ??= {}; const o = (M.skill[key] ??= {}); o.s = [t.value, ...(o.s || []).filter(q => q !== t.value)]; await movSave(M); return renderView(); }
   if (k === "mv-set") { S.mvDlg[t.dataset.k] = t.value; if (t.dataset.k === "mov" && !S.mvDlg.e) { const sc = t.value.startsWith("§") ? t.value.slice(1) : null, L = S.exercises.filter(x => sc ? exSchemi(x).all[0] === sc : optKey(x.pattern) === optKey(t.value)).map(stim0Of).filter(Boolean), c = {}; L.forEach(e => c[e] = (c[e] || 0) + 1); S.mvDlg.e = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ""; } return movDialog(); }
   if (k === "fz-e" || k === "fz-r" || k === "fz-e2") { const L = fzSets(t.dataset.sets); if (!L.length) return; let ch = fzFix(L);
@@ -8887,8 +8903,8 @@ document.addEventListener("change", async e => {
   if (k === "cx-name") { const x = S.editor.w.exercises[+t.dataset.i]; x.name = cxName(x); markDirty(); return setTimeout(() => { if (S.editor) drawEditor(); }, 0); }
   if (k === "ex-name") { const x = S.editor.w.exercises[+t.dataset.i]; const lib = libByName(t.value); delete x.alts;
     const blank = x.sets.every(s => Object.values(s).every(v => !v));
-    if (lib && blank && lib.cols?.length) { x.cols = [...lib.cols]; x.sets = x.sets.map(() => Object.fromEntries(lib.cols.map(c => [c, ""]))); }
-    if (lib?.lat === "uni" && !x.cols.includes("side")) { x.cols = [...x.cols, "side"]; x.sets.forEach(st => st.side = st.side || ""); markDirty(); toast("Esercizio unilaterale: aggiunto il parametro Lato"); }   // unilaterale → serve il lato
+    if (lib && blank && lib.cols?.length) { x.cols = sortCols(lib.cols, lib.name); x.sets = x.sets.map(() => Object.fromEntries(lib.cols.map(c => [c, ""]))); }
+    if (lib?.lat === "uni" && !x.cols.includes("side")) { x.cols = insertCol(x.cols, "side", lib.name); x.sets.forEach(st => st.side = st.side || ""); markDirty(); toast("Esercizio unilaterale: aggiunto il parametro Lato"); }   // unilaterale → serve il lato
     setTimeout(() => { if (S.editor) { const f = document.activeElement?.dataset?.bind; drawEditor(); if (f) document.querySelector(`[data-bind="${f}"]`)?.focus(); } }, 0); }
 });
 /* drag & drop nel calendario */

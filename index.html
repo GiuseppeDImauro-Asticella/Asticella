@@ -338,6 +338,20 @@ table.list{width:100%;border-collapse:collapse}
 .ex-head .blk{width:46px;text-align:center;font-weight:700;color:var(--bc,var(--accent))}
 .ex-head .nm{font-weight:600;font-size:15px}
 .cols{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.modal.pvw{max-width:880px}
+.pvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.pvgrid.land{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.pvp{display:flex;flex-direction:column;gap:6px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--ink)}
+.pvp .pvimg{display:block;aspect-ratio:210/297;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);position:relative;transition:opacity .15s}
+.pvgrid.land .pvp .pvimg{aspect-ratio:297/210}
+.pvp .pvimg canvas{display:block;width:100%;height:100%}
+.pvp .pvload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8c95a5;font-size:12px;text-align:center;padding:8px}
+.pvp.on .pvimg{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pvp:not(.on) .pvimg{opacity:.35}
+.pvp .pvl{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.pvp .pvck{display:inline-flex;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line);align-items:center;justify-content:center;color:transparent}.pvp .pvck svg{width:11px;height:11px;stroke:currentColor}
+.pvp.on .pvck{background:var(--accent);border-color:var(--accent);color:#fff}
+.pvtop{margin-bottom:10px;align-items:center}
+.pdfrep{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.pdfrep[hidden]{display:none}.pdft{align-self:flex-start}
 /* trascina per riordinare */
 .dgrip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .dgon,.dgon *{cursor:grabbing !important}
@@ -7672,7 +7686,15 @@ const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").repla
 /* prima del PDF: scegli se mettere in alto il tuo nome (ricordato nelle impostazioni) */
 function pdfDialog(){
   const sg = {on: true, role: "Preparatore", name: S.user?.name && S.user.name !== "Coach" ? S.user.name : "", ...(S.pdfSig || {})};
+  const E = S.editor, canRep = E && !E.tpl && E.email, wd = E?.w ? effDate(E.w) : TODAY(), mz0 = canRep ? mesoAt(athByEmail(E.email), wd) : null;
+  const pt = {type: canRep && S.pdfType === "rep" ? "rep" : "sch", scope: S.pdfScope || "sess", from: monday(wd), to: addDays(monday(wd), 6)};
   $("#confirm").innerHTML = `<div class="back" style="z-index:70"><form class="modal sm" id="pdf-form"><header><h2>Genera PDF</h2></header><div class="body">
+    ${canRep ? `<div class="seg pdft" role="radiogroup"><button type="button" data-t="sch">Scheda per l'atleta</button><button type="button" data-t="rep">Report</button></div>
+    <div class="faint pdfd" style="font-size:12px"></div>
+    <div id="pdf-rep" class="pdfrep"><label class="row"><input type="radio" name="pdf-sc" value="sess"> Questa seduta</label>
+      <label class="row"><input type="radio" name="pdf-sc" value="per"> Un periodo di ${esc(athByEmail(E.email)?.name || "questo atleta")}</label>
+      <div class="row pdfper" style="align-items:flex-end"><div class="field"><label class="lbl" for="pdf-from">Dal</label><input class="in" type="date" id="pdf-from" value="${pt.from}"></div><div class="field"><label class="lbl" for="pdf-to">Al</label><input class="in" type="date" id="pdf-to" value="${pt.to}"></div>
+        <div class="row" style="gap:6px"><button type="button" class="btn sm" data-q="w">Questa settimana</button><button type="button" class="btn sm" data-q="4">4 settimane</button>${mz0 ? `<button type="button" class="btn sm" data-q="m" title="${esc(mz0.name)}">Mesociclo</button>` : ""}</div></div></div>` : ""}
     <label class="row"><input type="checkbox" id="pdf-on" ${sg.on ? "checked" : ""}> Metti il mio nome in alto, accanto ad «Asticella»</label>
     <div class="row" id="pdf-f"><div class="field" style="width:150px"><label class="lbl" for="pdf-role">Ruolo</label><input class="in" id="pdf-role" list="pdf-roles" value="${esc(sg.role)}">
       <datalist id="pdf-roles"><option value="Preparatore"></option><option value="Preparatore atletico"></option><option value="Allenatore"></option><option value="Coach"></option></datalist></div>
@@ -7681,17 +7703,54 @@ function pdfDialog(){
     </div><footer><span class="grow"></span><button type="button" class="btn" id="pdf-no">Annulla</button><button class="btn pri">Genera PDF</button></footer></form></div>`;
   const read = () => ({on: $("#pdf-on").checked, role: $("#pdf-role").value.trim(), name: $("#pdf-name").value.trim()});
   const upd = () => { const r = read(); $("#pdf-f").style.opacity = r.on ? 1 : .45; $("#pdf-prev").textContent = "ASTICELLA" + (r.on && r.name ? " | " + [r.role, r.name].filter(Boolean).join(" - ") : ""); };
+  const sync = () => { if (!canRep) return; document.querySelectorAll(".pdft button").forEach(b => b.classList.toggle("on", b.dataset.t === pt.type)); $("#pdf-rep").hidden = pt.type !== "rep";
+    document.querySelectorAll("input[name=pdf-sc]").forEach(r => r.checked = r.value === pt.scope); $(".pdfper").style.display = pt.scope === "per" ? "" : "none";
+    $(".pdfd").textContent = pt.type === "rep" ? "Da far vedere (società, colleghi): cosa è stato fatto, senza le parti da compilare." : "Il programma da seguire, con la tabella delle serie."; };
+  if (canRep) { document.querySelectorAll(".pdft button").forEach(b => b.onclick = () => { pt.type = b.dataset.t; sync(); });
+    document.querySelectorAll("input[name=pdf-sc]").forEach(r => r.onchange = () => { pt.scope = r.value; sync(); });
+    document.querySelectorAll(".pdfper [data-q]").forEach(b => b.onclick = () => { const q = b.dataset.q, m = monday(wd);
+      const [f, t] = q === "w" ? [m, addDays(m, 6)] : q === "4" ? [addDays(m, -21), addDays(m, 6)] : [mz0.from, addDays(mz0.from, 7 * mz0.weeks - 1)]; $("#pdf-from").value = f; $("#pdf-to").value = t; }); sync(); }
   $("#pdf-form").oninput = upd; upd();
   $("#pdf-no").onclick = () => $("#confirm").innerHTML = "";
-  $("#pdf-form").onsubmit = async ev => { ev.preventDefault(); const r = read(); $("#confirm").innerHTML = "";
+  $("#pdf-form").onsubmit = async ev => { ev.preventDefault(); const r = read(); if (canRep) { pt.from = $("#pdf-from").value || wd; pt.to = $("#pdf-to").value || wd; } $("#confirm").innerHTML = "";
     if (JSON.stringify(r) !== JSON.stringify(S.pdfSig || null)) { S.pdfSig = r; DB.saveSettings({pdf: r}).catch(e => console.warn(e)); }
-    workoutPdf(r); };
+    if (canRep) { S.pdfType = pt.type; S.pdfScope = pt.scope; }
+    let f = pt.from, t = pt.to; if (t < f) [f, t] = [t, f];
+    const build = !canRep || pt.type !== "rep" ? keep => workoutPdf(r, keep) : pt.scope === "per" ? keep => reportPeriodPdf(r, E.email, f, t, keep) : keep => reportSessionPdf(r, keep);
+    pdfPreview(build); };
   setTimeout(() => $("#pdf-name")?.focus(), 30);
 }
-async function workoutPdf(sig){
-  const E = S.editor; if (!E) return;
+/* ---------- ANTEPRIMA DEL PDF: le pagine in miniatura, scegli quali tenere, poi scarica / condividi ----------
+   Il PDF si costruisce una volta per l'anteprima; con meno pagine si ricostruisce togliendo le altre prima del piè di pagina (numerazione giusta).
+   Miniature con pdf.js (cdnjs); se non si carica, elenco "Pagina 1, 2…" senza immagini. */
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", PDFJS_W = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function pdfKeep(doc, keep){ if (!keep) return; const n = doc.getNumberOfPages(); for (let p = n; p >= 1; p--) if (!keep.includes(p)) doc.deletePage(p); }
+async function pdfPreview(build){
   toast("Preparo il PDF…");
   try { await loadPdfLibs(); } catch(e) { console.error(e); return toast("Non riesco a creare il PDF: controlla la connessione e riprova"); }
+  let R0; try { R0 = await build(null); } catch(e) { console.error(e); return toast("Qualcosa è andato storto nel PDF"); } if (!R0) return;
+  const n = R0.doc.getNumberOfPages(), sel = new Set(Array.from({length: n}, (_, k) => k + 1)), land = R0.doc.internal.pageSize.getWidth() > R0.doc.internal.pageSize.getHeight();
+  $("#confirm").innerHTML = `<div class="back" style="z-index:72"><form class="modal pvw" id="pv-form"><header><h2>Anteprima del PDF</h2><span class="grow"></span><span class="faint pvn"></span></header><div class="body">
+    <div class="row pvtop"><span class="faint" style="font-size:12.5px">Tocca una pagina per toglierla o rimetterla.</span><span class="grow"></span><button type="button" class="btn sm ghost" id="pv-all">Tutte</button><button type="button" class="btn sm ghost" id="pv-none">Nessuna</button></div>
+    <div class="pvgrid ${land ? "land" : ""}">${Array.from({length: n}, (_, k) => `<button type="button" class="pvp on" data-p="${k + 1}" aria-pressed="true"><span class="pvimg"><span class="pvload">Pagina ${k + 1}</span></span><span class="pvl"><i class="pvck">${ICON.check}</i>Pagina ${k + 1}</span></button>`).join("")}</div>
+    </div><footer><span class="grow"></span><button type="button" class="btn" id="pv-no">Annulla</button><button class="btn pri" id="pv-go">Scarica</button></footer></form></div>`;
+  const upd = () => { document.querySelectorAll(".pvp").forEach(b => { const on = sel.has(+b.dataset.p); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $(".pvn").textContent = `${sel.size} di ${n} ${n === 1 ? "pagina" : "pagine"}`; const go = $("#pv-go"); go.disabled = !sel.size; go.textContent = sel.size === n ? "Scarica tutto" : `Scarica ${sel.size} ${sel.size === 1 ? "pagina" : "pagine"}`; };
+  document.querySelectorAll(".pvp").forEach(b => b.onclick = () => { const p = +b.dataset.p; sel.has(p) ? sel.delete(p) : sel.add(p); upd(); });
+  $("#pv-all").onclick = () => { for (let p = 1; p <= n; p++) sel.add(p); upd(); }; $("#pv-none").onclick = () => { sel.clear(); upd(); };
+  $("#pv-no").onclick = () => $("#confirm").innerHTML = ""; upd();
+  $("#pv-form").onsubmit = async ev => { ev.preventDefault(); if (!sel.size) return; const keep = [...sel].sort((a, b) => a - b); $("#confirm").innerHTML = "";
+    try { const out = keep.length === n ? R0 : await build(keep); await deliverFile(out.doc.output("blob"), out.name, out.title); } catch(e) { console.error(e); toast("Qualcosa è andato storto nel PDF"); } };
+  // miniature
+  try { if (!window.pdfjsLib) await loadScript(PDFJS); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_W;
+    const pdf = await window.pdfjsLib.getDocument({data: R0.doc.output("arraybuffer")}).promise;
+    for (let p = 1; p <= n; p++) { const box = document.querySelector(`.pvp[data-p="${p}"] .pvimg`); if (!box) return;   // finestra chiusa
+      const pg = await pdf.getPage(p), vp0 = pg.getViewport({scale: 1}), sc = Math.min(2, (box.clientWidth || 220) * (devicePixelRatio || 1) / vp0.width), vp = pg.getViewport({scale: sc});
+      const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise; box.innerHTML = ""; box.appendChild(cv); } }
+  catch(e) { console.warn("anteprima senza miniature", e); document.querySelectorAll(".pvload").forEach(el => el.textContent = el.textContent + " · anteprima non disponibile"); }
+}
+async function workoutPdf(sig, keep){
+  const E = S.editor; if (!E) return;
   const w = E.w, a = E.tpl ? null : athByEmail(E.email), exs = (w.exercises || []).filter(x => (x.name || "").trim());
   const doc = new window.jspdf.jsPDF({unit: "mm", format: "a4"});
   const PW = 210, PH = 297, M = 14, CW = PW - 2 * M;
@@ -7811,13 +7870,220 @@ async function workoutPdf(sig){
   });
   if (!exs.length) { txt("Nessun esercizio.", M, y, {c: MUTED}); y += 6; }
   if (typesUsed.size) { room(8); txt([...TYPE_ORDER].filter(t => typesUsed.has(t)).map(t => `${t} = ${SET_TYPES[t].l}`).join("   ·   "), M, y, {sz: 8.5, c: MUTED}); y += 5; }
-  // piè di pagina
+  // piè di pagina (dopo aver tolto le pagine non scelte nell'anteprima, così la numerazione torna)
+  pdfKeep(doc, keep);
   const n = doc.getNumberOfPages(), foot = [w.title || "Allenamento", a?.name, w.date && !E.tpl ? fmtD(w.date) : ""].filter(Boolean).join(" · ");
   for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setDrawColor(...LINE); doc.line(M - 5.5, PH - 11, PW - M, PH - 11);
     txt(foot, M - 5.5, PH - 7, {sz: 8, c: FAINT}); txt(`Pagina ${p} di ${n}`, PW - M, PH - 7, {sz: 8, c: FAINT, align: "right"}); }
   const name = [E.tpl ? "" : w.date, a ? slug(a.name) : "", slug(w.title || "allenamento")].filter(Boolean).join("_") + ".pdf";
-  const blob = doc.output("blob");
-  await deliverFile(blob, name, w.title || "Allenamento");
+  return {doc, name, title: w.title || "Allenamento"};
+}
+/* ===== REPORT PDF (da far vedere a società, colleghi…: cosa abbiamo fatto, niente parti per l'atleta) =====
+   Seduta: verticale, com'è costruita (Struttura) + programma ed eseguito di ogni esercizio.
+   Periodo: orizzontale, prima pagina riassunto (sedute, carico, serie allenanti, volume), poi una pagina per settimana come il calendario. */
+const S_HEX = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"];
+const cssRgb = v => { const m = /--s(\d)/.exec(v || ""); return m ? hexRgb(S_HEX[(+m[1] - 1) % 8]) : [140, 149, 165]; };
+const kindRgb = k => cssRgb(kindColor(k));
+const wStatusOf = w => w.status === "done" ? "done" : w.status === "skipped" ? "skipped" : w.status === "progress" ? "progress" : effDate(w) < TODAY() ? "missed" : "todo";
+function rpBase(orient){   // documento, colori, testo, intestazione e piè di pagina comuni
+  const doc = new window.jspdf.jsPDF({unit: "mm", format: "a4", orientation: orient});
+  const PW = orient === "landscape" ? 297 : 210, PH = orient === "landscape" ? 210 : 297, M = 13;
+  const C = {INK: [19, 24, 33], MUTED: [91, 100, 118], FAINT: [140, 149, 165], LINE: [221, 226, 234], SOFT: [244, 246, 249], ACC: [38, 80, 214], OK: [20, 130, 90], BAD: [191, 55, 55], WARN: [173, 111, 8]};
+  const txt = (s, x, y, o = {}) => { doc.setFont("helvetica", o.b ? "bold" : o.i ? "italic" : "normal"); doc.setFontSize(o.sz || 10); doc.setTextColor(...(o.c || C.INK)); doc.text(pdfT(s), x, y, o.align ? {align: o.align} : undefined); };
+  const wrap = (s, width, sz = 10, b) => { doc.setFont("helvetica", b ? "bold" : "normal"); doc.setFontSize(sz); return doc.splitTextToSize(pdfT(s), width); };
+  const head = (sig, right) => { txt("ASTICELLA", M, M + 2, {b: 1, sz: 9, c: C.ACC});
+    if (sig?.on && (sig.name || "").trim()) { doc.setFont("helvetica", "bold"); doc.setFontSize(9); const ax = M + doc.getTextWidth("ASTICELLA");
+      txt("|", ax + 2.5, M + 2, {sz: 9, c: C.LINE}); txt([sig.role, sig.name].map(v => (v || "").trim()).filter(Boolean).join(" - "), ax + 5, M + 2, {sz: 9, b: 1}); }
+    txt(right, PW - M, M + 2, {sz: 8.5, c: C.FAINT, align: "right"}); };
+  const foot = s => { const n = doc.getNumberOfPages(); for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setDrawColor(...C.LINE); doc.setLineWidth(0.3); doc.line(M, PH - 10, PW - M, PH - 10);
+    txt(s, M, PH - 6, {sz: 8, c: C.FAINT}); txt(`Pagina ${p} di ${n}`, PW - M, PH - 6, {sz: 8, c: C.FAINT, align: "right"}); } };
+  const tile = (x, y, w, h, lab, val, sub, col) => { doc.setFillColor(...C.SOFT); doc.roundedRect(x, y, w, h, 2, 2, "F");
+    txt(lab.toUpperCase(), x + 4, y + 6, {b: 1, sz: 7.5, c: C.MUTED}); txt(val, x + 4, y + 14.5, {b: 1, sz: 16, c: col || C.INK}); if (sub) txt(sub, x + 4, y + 20, {sz: 8, c: C.MUTED}); };
+  return {doc, PW, PH, M, C, txt, wrap, head, foot, tile}; }
+const stLabel = w => ({done: "Fatto", skipped: "Non svolto", progress: "In corso", missed: "Non registrato", todo: "Da fare"})[wStatusOf(w)];
+const sessFacts = w => [w.sessionRpe ? "RPE " + w.sessionRpe : "", w.durationMin ? w.durationMin + " min" : "", w.sessionRpe && w.durationMin ? "carico " + fmtN(w.sessionRpe * w.durationMin) : ""].filter(Boolean);
+
+/* schede "come nel calendario" per i report: intestazione (tipo, titolo, stato) + esercizi in forma compatta; f = scala del testo */
+function rpCards(R){ const {doc, C, txt, wrap} = R;
+  const mk = (cw, f) => { const out = []; out.add = (s, sz, o = {}) => { const W = wrap(s, cw - (o.ind || 0), sz * f, o.b); W.forEach((ln, i) => out.push({t: ln, sz: sz * f, b: o.b, c: o.c, ind: o.ind, gap: i === W.length - 1 ? o.gap || 0 : 0, pre: i ? 0 : o.pre || 0})); }; return out; };
+  const headLines = (w, cw, f) => { const o = mk(cw, f), tg = kindTgtLbl(w); o.add(kindLbl(w, true).toUpperCase(), 6.5, {b: 1, c: kindRgb(kindOf(w)), gap: tg ? 0 : 0.4 * f}); if (tg) o.add("-> " + tg.toUpperCase(), 6.5, {b: 1, c: C.FAINT, gap: 0.4 * f});
+    o.add(w.title || "Allenamento", 8.5, {b: 1});
+    const stc = {done: C.OK, skipped: C.BAD, missed: C.WARN}[wStatusOf(w)] || C.FAINT; o.add([stLabel(w), ...(w.status === "done" ? sessFacts(w) : [])].join(" · "), 7, {c: stc, b: 1, gap: 1.2 * f}); return o; };
+  /* eseguito in una riga, per parametro: "5/5/5/4 rep · 100/105 kg · RPE 6/7/8/9" (valori uguali scritti una volta) */
+  const doneTxt = (w, x) => { const r = w.results?.[x.id] || [], D = resOrder(x, r).filter(j => j < r.length && !emptyRes(r[j])); if (!D.length) return "";
+    const parts = (x.cols || []).filter(c => COLS[c]?.log).map(c => { const V = D.map(j => String((c === "reps" && r[j].cxr ? cxNorm(r[j].cxr) : hasClRes(r[j]) && c === "reps" ? r[j].cl.map(q => q?.reps || "?").join("+") : r[j][c]) ?? "").trim() || "–");
+      if (V.every(v => v === "–")) return ""; const v = V.every(q => q === V[0]) ? V[0] : V.join(V.some(q => q.includes("+")) ? " / " : "/"), u = COLS[c].u;
+      return c === "reps" ? `${v} rep` : u ? (u === "%" ? `${v}%` : `${v} ${u}`) : `${COLS[c].l} ${v}`; }).filter(Boolean);
+    return `${D.length} ${D.length === 1 ? "serie" : "serie"}${parts.length ? ": " + parts.join(" · ") : ""}`; };
+  const exBlocks = (w, cw, f, withDone) => { const exs = (w.exercises || []).filter(x => (x.name || "").trim()), L = exLabels(exs);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8 * f); const LW = Math.max(...L.map(l => doc.getTextWidth(pdfT(l || ""))), 0) + 2.2 * f, BW = 2.4 * f;   // colonna delle lettere (come nel calendario)
+    const blocks = exs.map((x, i) => { const out = [], nm = wrap(exName(w, x), cw - LW, 8 * f);
+      nm.forEach((ln, k) => out.push({t: ln, sz: 8 * f, c: C.INK, ind: LW, pre: k ? 0 : 0.9 * f, mark: k ? null : {t: L[i] || "", dx: 0, c: hexRgb(blockHex(x.block || L[i])), b: 1}}));
+      sumParts(x).forEach(p => { const v = p.grp ? p.grp.map(t => `${t.v} (${t.r})`).join(", ") : p.v, W = wrap((p.l ? p.l + " " : "") + String(v).replace(/\u00a0/g, " "), cw - LW - BW, 6.8 * f);
+        W.forEach((ln, k) => out.push({t: ln, sz: 6.8 * f, c: C.MUTED, ind: LW + BW, mark: k ? null : {t: "•", dx: LW + 0.3 * f, c: C.FAINT}})); });
+      if (withDone) { const sw = swapOf(w, x), dt = doneTxt(w, x), nt = w.exNotes?.[x.id];
+        if (sw) wrap(`al posto di ${x.name}${swapWhy(sw) ? " · " + swapWhy(sw) : ""}`, cw - LW - BW, 6.8 * f).forEach((ln, k) => out.push({t: ln, sz: 6.8 * f, c: C.WARN, ind: LW + BW, mark: k ? null : {t: "<->", dx: LW - 0.6 * f, c: C.WARN}}));
+        if (dt) wrap("fatto " + dt, cw - LW - BW, 6.8 * f, 1).forEach((ln, k) => out.push({t: ln, sz: 6.8 * f, b: 1, c: C.OK, ind: LW + BW, mark: k ? null : {t: "✓", dx: LW, c: C.OK}}));
+        if (nt) wrap(`«${nt}»`, cw - LW - BW, 6.8 * f).forEach(ln => out.push({t: ln, sz: 6.8 * f, c: C.MUTED, ind: LW + BW, i: 1})); }
+      out.f = f; return out; }), circs = ssGroups(exs);
+    circs.forEach((g, gi) => { const c = circOfGroup(exs, g); if (g.length < 2 && !c) return;   // superserie e circuiti: lineetta che unisce le lettere + scritta
+      const meta = {id: gi, lab: c ? circTag(c, exs[g[0]].sets.length, g.length).toUpperCase() : "SUPERSERIE", col: c ? hexRgb("#1baf7a") : hexRgb(blockHex(exs[g[0]].block || L[g[0]]))}; g.forEach(i => blocks[i].g = meta); });
+    return blocks; };
+  const cardLines = (w, cw, f) => { const H = headLines(w, cw, f), B = exBlocks(w, cw, f), all = [...H, ...B.flat()]; all.H = H; all.B = B; return all; };
+  const lineH = l => l.sz * 0.46 + (l.gap || 0) + (l.pre || 0), linesH = Ls => Ls.reduce((t, l) => t + lineH(l), 0), cardH = Ls => 3.5 + linesH(Ls);
+  const drawLines = (Ls, x, ty) => { Ls.forEach(l => { ty += l.pre || 0; if (l.mark?.t === "✓") { doc.setDrawColor(...l.mark.c); doc.setLineWidth(0.28 * l.sz / 6.8); const cx = x + l.mark.dx, cy = ty + l.sz * 0.36 - l.sz * 0.13, u = l.sz * 0.06; doc.lines([[u * 0.9, u * 0.9], [u * 1.9, -u * 2]], cx, cy); doc.setLineWidth(0.3); } else if (l.mark?.t === "•") { doc.setFillColor(...l.mark.c); doc.circle(x + l.mark.dx + l.sz * 0.07, ty + l.sz * 0.36 - l.sz * 0.12, l.sz * 0.055, "F"); } else if (l.mark?.t) txt(l.mark.t, x + l.mark.dx, ty + l.sz * 0.36, {sz: l.sz, b: l.mark.b, c: l.mark.c}); txt(l.t, x + (l.ind || 0), ty + l.sz * 0.36, {sz: l.sz, b: l.b, i: l.i, c: l.c || C.INK}); ty += lineH(l) - (l.pre || 0); }); return ty; };
+  /* esercizi uno sotto l'altro; superserie e circuiti: lineetta verticale che unisce le lettere (come nel calendario) e, accanto, la scritta che la segue */
+  const drawBlocks = (B, x, ty) => { const P = B.map(b => { const l0 = b[0], yl = ty + (l0.pre || 0) + l0.sz * 0.36; ty = drawLines(b, x, ty); return {yl, top: yl - l0.sz * 0.3, end: ty, sz: l0.sz, lw: (() => { doc.setFont("helvetica", "bold"); doc.setFontSize(l0.sz); return doc.getTextWidth(pdfT((l0.mark?.t || "A")[0])); })()}; });
+    const G = new Map(); B.forEach((b, i) => { if (b.g) (G.get(b.g) || G.set(b.g, []).get(b.g)).push(i); });
+    G.forEach((ix, g) => { const a = P[ix[0]], z = P[ix[ix.length - 1]], f = B[ix[0]].f || 1, lx = x - 1.7 * f, y1 = a.top, y2 = z.end - 0.8 * f; if (y2 - y1 < 2) return;
+      doc.setDrawColor(...g.col); doc.setLineWidth(0.4 * f); doc.setFont("helvetica", "bold");
+      let sz = 4.8 * f, t = pdfT(g.lab); const fit = () => { doc.setFontSize(sz); return doc.getTextWidth(t) <= y2 - y1 - 3 * f; };
+      while (!fit() && sz > 3.8 * f) sz -= 0.2 * f; if (!fit() && t.includes(" · ")) { t = t.split(" · ")[0]; sz = 4.8 * f; while (!fit() && sz > 3.8 * f) sz -= 0.2 * f; }
+      if (fit()) { const tw = doc.getTextWidth(t), m = (y1 + y2) / 2, gp = 1 * f; doc.line(lx, y1, lx, m - tw / 2 - gp); doc.line(lx, m + tw / 2 + gp, lx, y2);   // la scritta interrompe la lineetta e la segue
+        doc.setTextColor(...g.col); doc.text(t, lx + sz * 0.353 * 0.36, m + tw / 2, {angle: 90}); }
+      else doc.line(lx, y1, lx, y2);
+      doc.setLineWidth(0.3); });
+    return ty; };
+  const frame = (w, x, yy, cw, h) => { doc.setDrawColor(...C.LINE); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.3); doc.roundedRect(x, yy, cw, h, 1.6, 1.6, "FD");
+    doc.setFillColor(...kindRgb(kindOf(w))); doc.roundedRect(x, yy, 1.3, h, 0.6, 0.6, "F"); };
+  const drawCard = (w, x, yy, cw, Ls) => { const h = cardH(Ls); frame(w, x, yy, cw, h); const ix = Ls.B?.some(b => b.g) ? 5 : 3.5; if (Ls.B) drawBlocks(Ls.B, x + ix, drawLines(Ls.H, x + ix, yy + 1.8)); else drawLines(Ls, x + 3.5, yy + 1.8); return h; };
+  return {headLines, exBlocks, cardLines, lineH, linesH, cardH, drawLines, drawBlocks, frame, drawCard}; }
+/* ---------- report di UNA seduta (verticale) ---------- */
+async function reportSessionPdf(sig, keep){
+  const E = S.editor; if (!E) return; const w = E.w, a = athByEmail(E.email); await ensurePlans().catch(() => {});
+  const R = rpBase("portrait"), {doc, PW, PH, M, C, txt, wrap, tile} = R, CW = PW - 2 * M; let y = M;
+  const room = h => { if (y + h > PH - 14) { doc.addPage(); y = M + 6; } };
+  R.head(sig, "Report della seduta"); y += 12;
+  wrap(w.title || "Allenamento", CW, 20, 1).forEach(ln => { txt(ln, M, y, {b: 1, sz: 20}); y += 8; });
+  txt([a?.name, w.date ? fmtLong(effDate(w)) : "", KINDS[kindOf(w)]?.l].filter(Boolean).join("  ·  "), M, y, {sz: 10.5, c: C.MUTED}); y += 5.5;
+  const mz = a ? mesoAt(a, effDate(w)) : null, pi = a ? planInfo(a, effDate(w)) : {};
+  const ctx = [pi.season, pi.phase, mz ? `${mz.name}${mz.goal ? " · " + mz.goal : ""} · settimana ${mz.idx} di ${mz.weeks}` : ""].filter(Boolean).join("  ·  ");
+  if (ctx) { if (mz) { doc.setFillColor(...hexRgb(mz.color)); doc.rect(M, y - 3.2, 1.4, 4.4, "F"); } txt(ctx, M + (mz ? 3.5 : 0), y, {sz: 9.5, b: 1, c: mz ? hexRgb(mz.color) : C.MUTED}); y += 5.5; }
+  doc.setDrawColor(...C.LINE); doc.setLineWidth(0.3); doc.line(M, y, PW - M, y); y += 6;
+  // com'è andata
+  const st = wStatusOf(w), TW = (CW - 9) / 4;
+  tile(M, y, TW, 23, "Stato", stLabel(w), w.doneDate && w.doneDate !== w.date ? "svolta il " + fmtD(w.doneDate) : "", st === "done" ? C.OK : st === "skipped" ? C.BAD : C.INK);
+  tile(M + (TW + 3), y, TW, 23, "RPE sessione", w.sessionRpe ? String(w.sessionRpe) : "–", "scala 1-10");
+  tile(M + 2 * (TW + 3), y, TW, 23, "Durata", w.durationMin ? w.durationMin + " min" : "–");
+  tile(M + 3 * (TW + 3), y, TW, 23, "Carico (sRPE)", w.sessionRpe && w.durationMin ? fmtN(w.sessionRpe * w.durationMin) : "–", "RPE x minuti");
+  y += 30;
+  const note = (lab, s) => { if (!(s || "").trim()) return; const L = wrap(s.trim(), CW - 8, 9.5); const h = L.length * 4.5 + 8; room(h + 3);
+    doc.setFillColor(...C.SOFT); doc.roundedRect(M, y - 4, CW, h, 2, 2, "F"); txt(lab.toUpperCase(), M + 4, y + 0.5, {b: 1, sz: 7.5, c: C.MUTED}); y += 5;
+    L.forEach(ln => { txt(ln, M + 4, y, {sz: 9.5}); y += 4.5; }); y += 6; };
+  note("Note del coach", w.notes); note("Nota dell'atleta", w.athleteNote);
+  // struttura della seduta (il programma; se fatta, in grigio com'è andata)
+  try { const F = firmaOf(E.email, w); if (F.N >= 2) { room(70);
+    txt("STRUTTURA DELLA SEDUTA", M, y, {b: 1, sz: 9, c: C.MUTED}); txt("come sale e scende l'intensità, serie dopo serie", M + 47, y, {sz: 8.5, c: C.FAINT}); y += 4;
+    const KC = [...new Set(F.mv.map(f => f.key))], x0 = M + 24, x1 = PW - M - 2, H = 36, y0 = y + 2, Y = v => y0 + H - v / 3 * H, cw = (x1 - x0) / F.N, X = p => x0 + (p - .5) * cw;
+    [[0, 1, [248, 249, 251]], [1, 2, [236, 242, 255]], [2, 3, [224, 233, 255]]].forEach(([a0, b0, col], k) => { doc.setFillColor(...col); doc.rect(x0, Y(b0), x1 - x0, Y(a0) - Y(b0), "F"); txt(LV_B[k], x0 - 2, (Y(a0) + Y(b0)) / 2 + 1.2, {sz: 7.5, c: C.MUTED, align: "right"}); });
+    const exM = o => o.exP ? (o.exP[0] + o.exP[1]) / 2 : null, lv = (ex, exR, rpe, pct, o) => ex != null ? lvOf({ex, exR}) : rpe != null ? lvOf({rpe}) : pct != null ? lvOf({pct, kind: o.ikind, reps: o.reps}) : null;
+    const col = {}; F.mv.forEach(f => f.L.forEach(o => col[o.pos] = cssRgb(`var(--s${KC.indexOf(f.key) % 8 + 1})`)));
+    const cl = v => v == null ? null : Math.max(0, Math.min(3, v)), P0 = F.seq.map(o => ({o, v: cl(lv(exM(o), o.exP, o.rpe, o.pct, o)?.v ?? null), a: o.did ? cl(lv(o.exA, null, o.rpeA, o.pctA, o)?.v ?? null) : null}));
+    const noPlan = !P0.some(p => p.v != null), P = noPlan ? P0.map(p => ({...p, v: p.a, a: null})) : P0;   // programma senza intensità scritta: si mostra l'eseguito
+    if (P.some(p => p.a != null)) { doc.setDrawColor(...C.FAINT); doc.setLineDashPattern([0.8, 0.8], 0); doc.setLineWidth(0.35); let pv = null; P.forEach(p => { if (p.a == null) { pv = null; return; } const q = [X(p.o.pos), Y(p.a)]; if (pv) doc.line(...pv, ...q); pv = q; }); doc.setLineDashPattern([], 0);
+      P.forEach(p => { if (p.a != null) { doc.setFillColor(255, 255, 255); doc.setDrawColor(...C.FAINT); doc.circle(X(p.o.pos), Y(p.a), 1, "FD"); } }); }
+    doc.setDrawColor(...C.INK); doc.setLineWidth(0.5); let pv = null; P.forEach(p => { if (p.v == null) { pv = null; return; } const q = [X(p.o.pos), Y(p.v)]; if (pv) doc.line(...pv, ...q); pv = q; });
+    P.forEach(p => { if (p.v == null) return; doc.setFillColor(...col[p.o.pos]); doc.circle(X(p.o.pos), Y(p.v), 1.35, "F"); });
+    y = y0 + H + 2; doc.setLineWidth(0.3);
+    const labs = []; F.mv.forEach(f => { const ps = f.L.map(o => o.pos).sort((p, q) => p - q), col = cssRgb(`var(--s${KC.indexOf(f.key) % 8 + 1})`), runs = [];
+      ps.forEach(p => { const r = runs[runs.length - 1]; if (r && p === r[1] + 1) r[1] = p; else runs.push([p, p]); });   // superserie: le serie si alternano, la barra segue solo le serie del movimento
+      runs.forEach(([p0, p1]) => { doc.setFillColor(...col); doc.rect(X(p0) - cw / 2 + 0.4, y, X(p1) - X(p0) + cw - 0.8, 1.2, "F"); });
+      labs.push({t: f.pat || f.names[0], x: X(ps[0]) - cw / 2 + 0.4}); });
+    labs.sort((p, q) => p.x - q.x).forEach((l, k) => { const lim = (labs[k + 1]?.x ?? x1 + 1) - l.x - 1.5; doc.setFont("helvetica", "normal"); doc.setFontSize(7); let t = pdfT(l.t);   // il nome solo se ci sta (accorciato con "...")
+      if (doc.getTextWidth(t) > lim) { while (t.length > 3 && doc.getTextWidth(t + "...") > lim) t = t.slice(0, -1); t = t.length > 3 ? t.trim() + "..." : ""; } if (t) txt(t, l.x, y + 4.5, {sz: 7, c: C.MUTED}); });
+    y += 8; txt(noPlan ? "Intensità eseguita (nel programma non era scritta) · un punto per serie, un colore per movimento" : P.some(p => p.a != null) ? "Pieno = programmato · vuoto grigio = eseguito dall'atleta · un colore per movimento" : "Programmato · un punto per serie, un colore per movimento", M, y, {sz: 7.5, c: C.FAINT}); y += 8; } } catch(e) { console.warn(e); }
+  // i numeri della seduta (eseguito; se non è ancora fatta, il programmato) e serie per movimento, con i colori della Struttura
+  { const ST = wStats(w), exs = (w.exercises || []).filter(x => (x.name || "").trim()), nPl = exs.reduce((t, x) => t + (x.sets || []).length, 0), DONE = ST.sets > 0;
+    const VL = {carico: ["Pesi sollevati", "kg"], rip: ["Ripetizioni", ""], sprint: ["Sprint", "m"], corsa: ["Corsa", "m"], plio: ["Contatti", ""], stacchi: ["Stacchi", ""], durata: ["Lavoro a tempo", "min"], tempo: ["Tenute", "s"]};
+    const vt = Object.keys(VL).filter(k => ST.vb[k]).slice(0, 2), T = [[DONE ? "Serie fatte" : "Serie programmate", DONE ? `${ST.sets} su ${nPl}` : String(nPl), DONE && ST.sets < nPl ? `${nPl - ST.sets} non fatte` : ""],
+      ...(DONE ? [["Serie allenanti", String(ST.hard), ST.known < ST.sets ? `${ST.sets - ST.known} senza RPE / intent` : "RPE >= 7 o intent >= 3"]] : []), ...vt.map(k => [VL[k][0], `${fmtN(ST.vb[k])}${VL[k][1] ? " " + VL[k][1] : ""}`, "volume eseguito"])];
+    room(40); txt("I NUMERI DELLA SEDUTA", M, y, {b: 1, sz: 9, c: C.MUTED}); y += 4; const TW = (CW - 3 * (T.length - 1)) / T.length; T.forEach((q, k) => tile(M + k * (TW + 3), y, TW, 23, ...q)); y += 31;
+    try { const F = firmaOf(E.email, w), KC = [...new Set(F.mv.map(f => f.key))], G = new Map();
+      F.mv.forEach(f => { const g = G.get(f.key) || {n: f.pat || f.names[0], col: cssRgb(`var(--s${KC.indexOf(f.key) % 8 + 1})`), p: 0, d: 0}; g.p += f.L.length; g.d += f.L.filter(o => o.did).length; G.set(f.key, g); });
+      const R2 = [...G.values()]; if (R2.length) { room(12 + R2.length * 7); txt("SERIE PER MOVIMENTO", M, y, {b: 1, sz: 9, c: C.MUTED}); if (DONE) txt("chiaro = programmate · pieno = fatte", M + 42, y, {sz: 8, c: C.FAINT}); y += 5;
+        const mx = Math.max(...R2.map(g => g.p)), lw = 46, bw = CW - lw - 14;
+        R2.forEach(g => { txt(wrap(g.n, lw - 3, 9)[0], M, y + 3.4, {sz: 9}); const L0 = g.col.map(v => Math.round(v + (255 - v) * 0.78));
+          doc.setFillColor(...L0); doc.roundedRect(M + lw, y, Math.max(1.5, bw * g.p / mx), 4.6, 1, 1, "F"); if (DONE && g.d) { doc.setFillColor(...g.col); doc.roundedRect(M + lw, y, Math.max(1.5, bw * g.d / mx), 4.6, 1, 1, "F"); }
+          txt(DONE ? `${g.d}/${g.p}` : String(g.p), M + lw + bw * g.p / mx + 2, y + 3.5, {sz: 8.5, b: 1, c: C.MUTED}); y += 7; }); y += 3; } } catch(e) { console.warn(e); } }
+  // seconda pagina: la seduta, come una scheda del calendario ma grande, con l'eseguito sotto ogni esercizio
+  { const K = rpCards(R), bl = (w.exercises || []).filter(x => (x.name || "").trim()).length; if (bl) { doc.addPage(); R.head(sig, "Report della seduta"); y = M + 12;
+    txt("La seduta", M, y, {b: 1, sz: 14}); y += 5.5; txt([a?.name, w.date ? fmtLong(effDate(w)) : "", w.status === "done" ? "in verde quello che ha fatto l'atleta" : ""].filter(Boolean).join("  ·  "), M, y, {sz: 9.5, c: C.MUTED}); y += 6;
+    const nc = 1, gap = 8, iw = CW - 10.5, colW = iw, av = PH - 16 - y - 4;   // sempre una colonna sola (scelta di Giuseppe)
+    const layout = f => { const H = K.headLines(w, iw, f), B = K.exBlocks(w, colW, f, true), tot = B.reduce((t, b) => t + K.linesH(b), 0), cols = Array.from({length: nc}, () => []); let c = 0, acc = 0;
+      B.forEach(b => { const h = K.linesH(b); if (c < nc - 1 && acc > 0 && acc + h / 2 > tot / nc * (c + 1)) c++; cols[c].push(b); acc += h; });
+      const ch = Math.max(...cols.map(L => L.reduce((t, b) => t + K.linesH(b), 0))); return {H, cols, h: 5 + K.linesH(H) + ch + 3}; };
+    let Lo = null; for (const ff of [1.8, 1.7, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, .9, .82, .75]) { const q = layout(ff); if (q.h <= av) { Lo = q; break; } }
+    if (Lo) { doc.setFillColor(...kindRgb(kindOf(w))); doc.roundedRect(M, y, 1.3, Lo.h, 0.6, 0.6, "F"); let ty = K.drawLines(Lo.H, M + 7.5, y + 3); ty += 1.5; doc.setDrawColor(...C.LINE); doc.line(M + 7.5, ty, PW - M - 3, ty); ty += 1;
+      Lo.cols.forEach((L, c) => { K.drawBlocks(L, M + 7.5 + c * (colW + gap), ty); }); }
+    else { const f = .75, H = K.headLines(w, iw, f), B = K.exBlocks(w, iw, f, true);   // sedute lunghissime: schede una sotto l'altra, su più pagine
+      const y0 = y, p0 = doc.getCurrentPageInfo().pageNumber; y = K.drawLines(H, M + 6, y) + 3; B.forEach(b => { const h = K.linesH(b); if (y + h > PH - 16) { doc.addPage(); R.head(sig, "Report della seduta"); y = M + 12; } y = K.drawLines(b, M + 6, y); }); } } }
+  pdfKeep(doc, keep); R.foot([w.title || "Allenamento", a?.name, fmtD(effDate(w))].filter(Boolean).join(" · "));
+  return {doc, name: ["report", effDate(w), a ? slug(a.name) : "", slug(w.title || "seduta")].filter(Boolean).join("_") + ".pdf", title: "Report " + (w.title || "seduta")};
+}
+
+/* ---------- report di un PERIODO (orizzontale) ---------- */
+async function reportPeriodPdf(sig, email, from, to, keep){
+  const a = athByEmail(email); if (!a) return; await ensurePlans().catch(() => {});
+  const ws0 = monday(from), nW = Math.floor(daysBetween(ws0, monday(to)) / 7) + 1; await ensureWeeks(email, ws0, nW);
+  const list = wIn(email, from, to).sort((p, q) => effDate(p).localeCompare(effDate(q)));
+  const R = rpBase("landscape"), {doc, PW, PH, M, C, txt, wrap, tile} = R, CW = PW - 2 * M; let y = M;
+  const nDays = daysBetween(from, to) + 1, range = `${fmtLong(from)} - ${fmtLong(to)}`;
+  R.head(sig, "Report del periodo"); y += 12;
+  txt(a.name, M, y, {b: 1, sz: 20}); y += 7.5;
+  txt([range, nW > 1 ? `${nW} settimane` : "", a.group].filter(Boolean).join("  ·  "), M, y, {sz: 10.5, c: C.MUTED}); y += 5.5;
+  const mzs = [...new Map([from, to, ...list.map(effDate)].map(d => mesoAt(a, d)).filter(Boolean).map(m => [m.name, m])).values()], pi = planInfo(a, from);
+  const ctx = [pi.season, [...new Set([from, to].map(d => planInfo(a, d).phase).filter(Boolean))].join(" -> "), mzs.map(m => m.name + (m.goal ? " · " + m.goal : "")).join(" -> ")].filter(Boolean).join("  ·  ");
+  if (ctx) { txt(ctx, M, y, {sz: 9.5, b: 1, c: mzs[0] ? hexRgb(mzs[0].color) : C.MUTED}); y += 5; }
+  doc.setDrawColor(...C.LINE); doc.setLineWidth(0.3); doc.line(M, y, PW - M, y); y += 6;
+  // numeri del periodo
+  const ST = list.map(w => ({w, s: wStats(w)})), done = ST.filter(q => q.w.status === "done"), planned = list.length;
+  const srpe = done.reduce((t, q) => t + q.s.srpe, 0), hard = ST.reduce((t, q) => t + q.s.hard, 0), sets = ST.reduce((t, q) => t + q.s.sets, 0), mins = done.reduce((t, q) => t + (+q.w.durationMin || 0), 0);
+  const rpes = done.map(q => +q.w.sessionRpe).filter(Boolean), TW = (CW - 12) / 5;
+  tile(M, y, TW, 23, "Sedute svolte", `${done.length} su ${planned}`, ST.filter(q => q.w.status === "skipped").length ? `${ST.filter(q => q.w.status === "skipped").length} non svolte` : "");
+  tile(M + (TW + 3), y, TW, 23, "Carico (sRPE)", fmtN(srpe), nW > 1 ? `media ${fmtN(srpe / nW)} a settimana` : "RPE x minuti");
+  tile(M + 2 * (TW + 3), y, TW, 23, "Serie allenanti", fmtN(hard), `su ${fmtN(sets)} serie registrate`);
+  tile(M + 3 * (TW + 3), y, TW, 23, "Tempo di allenamento", mins ? `${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, "0")}` : "–", done.length ? `${fmtN(mins / Math.max(1, done.length))} min a seduta` : "");
+  tile(M + 4 * (TW + 3), y, TW, 23, "RPE medio sedute", rpes.length ? fmtN(rpes.reduce((t, v) => t + v, 0) / rpes.length, 1) : "–", "scala 1-10");
+  y += 31;
+  // grafici: carico e serie allenanti per giorno (fino a 2 settimane) o per settimana
+  const byDay = nDays <= 14, buckets = byDay ? Array.from({length: nDays}, (_, k) => { const d = addDays(from, k); return {lab: ["D", "L", "M", "M", "G", "V", "S"][new Date(d + "T12:00").getDay()] + " " + +d.slice(8), d0: d, d1: d}; })
+    : Array.from({length: nW}, (_, k) => { const d0 = addDays(ws0, 7 * k); return {lab: `${+d0.slice(8)}/${+d0.slice(5, 7)}`, d0: d0 < from ? from : d0, d1: addDays(d0, 6) > to ? to : addDays(d0, 6)}; });
+  buckets.forEach(b => { const q = ST.filter(z => effDate(z.w) >= b.d0 && effDate(z.w) <= b.d1); b.srpe = q.reduce((t, z) => t + z.s.srpe, 0); b.hard = q.reduce((t, z) => t + z.s.hard, 0); b.k = q.map(z => kindOf(z.w)); });
+  const chart = (x, yy, wd, ht, title, key, col) => { txt(title, x, yy, {b: 1, sz: 9, c: C.MUTED}); const mx = Math.max(1, ...buckets.map(b => b[key])), bw = wd / buckets.length, top = yy + 6, base = top + ht;
+    doc.setDrawColor(...C.LINE); doc.line(x, base, x + wd, base);
+    buckets.forEach((b, k) => { const h = b[key] / mx * (ht - 5), bx = x + k * bw + bw * .18, bwi = bw * .64; if (h > 0) { doc.setFillColor(...col); doc.roundedRect(bx, base - h, bwi, h, 0.6, 0.6, "F"); txt(fmtN(b[key]), bx + bwi / 2, base - h - 1.2, {sz: 6.5, c: C.MUTED, align: "center"}); }
+      txt(b.lab, bx + bwi / 2, base + 3.6, {sz: 6.5, c: C.FAINT, align: "center"}); }); };
+  const half = (CW - 10) / 2; chart(M, y, half, 40, byDay ? "CARICO (sRPE) PER GIORNO" : "CARICO (sRPE) PER SETTIMANA", "srpe", C.ACC); chart(M + half + 10, y, half, 40, byDay ? "SERIE ALLENANTI PER GIORNO" : "SERIE ALLENANTI PER SETTIMANA", "hard", hexRgb("#1baf7a")); y += 58;
+  // volume per tipo di lavoro e sedute per tipo
+  const vb = {}; ST.forEach(q => Object.entries(q.s.vb).forEach(([k, v]) => vb[k] = (vb[k] || 0) + v));
+  const VL = {carico: ["Pesi sollevati", "kg"], rip: ["Ripetizioni a corpo libero", ""], sprint: ["Sprint", "m"], corsa: ["Corsa", "m"], plio: ["Contatti pliometrici", ""], stacchi: ["Stacchi (salto in alto)", ""], durata: ["Lavoro a tempo", "min"], tempo: ["Isometrie / tenute", "s"]};
+  const V = Object.keys(VL).filter(k => vb[k]); txt("VOLUME PER TIPO DI LAVORO", M, y, {b: 1, sz: 9, c: C.MUTED});
+  const kc = {}; list.forEach(w => { const k = kindOf(w); kc[k] = (kc[k] || 0) + 1; }); txt("SEDUTE PER TIPO", M + half + 10, y, {b: 1, sz: 9, c: C.MUTED}); y += 6;
+  V.forEach((k, j) => { const yy = y + j * 6.2; txt(VL[k][0], M, yy, {sz: 9.5}); txt(`${fmtN(vb[k])}${VL[k][1] ? " " + VL[k][1] : ""}`, M + half - 4, yy, {b: 1, sz: 9.5, align: "right"}); doc.setDrawColor(...C.LINE); doc.line(M, yy + 2, M + half - 4, yy + 2); });
+  if (!V.length) txt("Nessun dato registrato nel periodo.", M, y, {sz: 9.5, c: C.FAINT});
+  Object.entries(kc).sort((p, q) => q[1] - p[1]).forEach(([k, n], j) => { const yy = y + j * 6.2, xx = M + half + 10; doc.setFillColor(...kindRgb(k)); doc.circle(xx + 1.5, yy - 1.2, 1.5, "F"); txt(KINDS[k]?.l || k, xx + 5, yy, {sz: 9.5}); txt(String(n), PW - M, yy, {b: 1, sz: 9.5, align: "right"}); doc.setDrawColor(...C.LINE); doc.line(xx, yy + 2, PW - M, yy + 2); });
+  // una pagina per settimana, come il calendario
+  const DN = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+  const {cardLines, cardH, drawCard} = rpCards(R);
+  for (let k = 0; k < nW; k++) { const wsk = addDays(ws0, 7 * k), days = Array.from({length: 7}, (_, d) => addDays(wsk, d));
+    const byD = days.map(d => d < from || d > to ? [] : wOn(email, d)); const mz = mesoAt(a, wsk), pk = planInfo(a, wsk);
+    const ttl = `Settimana ${k + 1} · ${fmtD(days[0])} - ${fmtD(days[6])}`, sub = [pk.phase, mz ? `${mz.name} · settimana ${mz.idx} di ${mz.weeks}` : ""].filter(Boolean).join("  ·  ");
+    // colonne: 7 per pagina; se non ci stanno neanche rimpicciolendo, 4 + 3
+    let groups = [days.map((_, d) => d)], f = 1, top = M + 28, avail = PH - 14 - top - 7;
+    const fits = (G, ff) => G.every(cols => { const cw = (CW - 2 * (cols.length - 1)) / cols.length - 7.5; return cols.every(d => byD[d].reduce((t, w) => t + cardH(cardLines(w, cw, ff)) + 2.5, 0) <= avail); });
+    const F = [1.4, 1.3, 1.2, 1.1, 1, .92, .85, .78]; let ok = F.find(ff => fits(groups, ff)); if (ok) f = ok; else { groups = [[0, 1, 2, 3], [4, 5, 6]]; f = F.find(ff => fits(groups, ff)) || .78; }
+    groups.forEach((cols, gi) => { doc.addPage(); R.head(sig, "Report del periodo"); txt(ttl + (groups.length > 1 ? ` (${gi + 1}/${groups.length})` : ""), M, M + 12, {b: 1, sz: 14}); if (sub) txt(sub, M, M + 18, {sz: 9, c: C.MUTED});
+      const cw = (CW - 2 * (cols.length - 1)) / cols.length; let pend = cols.map(d => [...byD[d]]), first = true;
+      while (first || pend.some(q => q.length)) { if (!first) { doc.addPage(); R.head(sig, "Report del periodo"); txt(ttl + " (continua)", M, M + 12, {b: 1, sz: 14}); }
+        cols.forEach((d, c) => { const x = M + c * (cw + 2); doc.setFillColor(...(days[d] === TODAY() ? [236, 242, 255] : C.SOFT)); doc.roundedRect(x, top - 5, cw, 6.5, 1.4, 1.4, "F");
+          txt(`${DN[d]} ${+days[d].slice(8)}`, x + 2.5, top - 0.6, {b: 1, sz: 8.5, c: days[d] < from || days[d] > to ? C.FAINT : C.INK});
+          let yy = top + 4; const rest = [];
+          pend[c].forEach(w => { const Ls = cardLines(w, cw - 7.5, f), h = cardH(Ls); if (rest.length || yy + h > PH - 14) { rest.push(w); return; } drawCard(w, x, yy, cw, Ls); yy += h + 2.5; });
+          if (!byD[d].length && first) txt(days[d] < from || days[d] > to ? "" : "riposo", x + cw / 2, top + 9, {sz: 7.5, c: C.FAINT, align: "center"});
+          pend[c] = rest; });
+        first = false; } }); }
+  pdfKeep(doc, keep); R.foot([a.name, range].join(" · "));
+  return {doc, name: ["report", from, to, slug(a.name)].join("_") + ".pdf", title: "Report " + a.name};
 }
 /* libreria esercizi divisa per pattern (o categoria): si apre dal pulsante ☰ accanto al nome dell'esercizio */
 function exPickOpen(btn){ S.expI = +btn.dataset.i; S.expK = btn.dataset.k != null ? +btn.dataset.k : null; S.expQ = ""; S.expMode ??= "pattern"; if (S.expMode === "cat") S.expMode = "stim"; let el = $("#exp");

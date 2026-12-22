@@ -1733,6 +1733,7 @@ function LocalDB(){
     async listAthletes(){ return wait(Object.values(st.athletes)); },
     async getAthlete(e){ return wait(st.athletes[e] || null); },
     async saveAthlete(a){ st.athletes[a.email] = {...(st.athletes[a.email]||{}), ...clone(a)}; st.workouts[a.email] ??= {}; save(); return wait(a); },
+    async deleteAthlete(e){ delete st.athletes[e]; delete st.workouts[e]; save(); return wait(true); },
     async listExercises(){ return wait(Object.values(st.exercises)); },
     async saveExercise(x){ st.exercises[x.id] = clone(x); save(); return wait(x); },
     async deleteExercise(id){ delete st.exercises[id]; save(); return wait(true); },
@@ -1771,6 +1772,7 @@ function FirebaseDB(F, db){
     async listAthletes(){ return docs(await F.getDocs(F.collection(db, "athletes"))); },
     async getAthlete(e){ const r = F.doc(db, "athletes", e); const s = await fast(() => F.getDoc(r), () => F.getDocFromCache(r)); return s.exists() ? s.data() : null; },
     async saveAthlete(a){ await F.setDoc(F.doc(db, "athletes", a.email), cleanObj(a), {merge:true}); return a; },
+    async deleteAthlete(e){ await F.deleteDoc(F.doc(db, "athletes", e)); },
     async listExercises(){ const q = F.collection(db, "exercises"); return docs(await fast(() => F.getDocs(q), () => F.getDocsFromCache(q))); },
     async saveExercise(x){ await F.setDoc(F.doc(db, "exercises", x.id), cleanObj(x)); return x; },
     async deleteExercise(id){ await F.deleteDoc(F.doc(db, "exercises", id)); },
@@ -3791,10 +3793,11 @@ function viewAthletes(m){
   <div class="panel">${e ? `<form class="form" id="ath-form">
       <h3>${e.isNew ? "Nuovo atleta" : "Modifica atleta"}</h3>
       <div class="field"><label class="lbl" for="a-name">Nome e cognome</label><input class="in" id="a-name" value="${esc(e.name||"")}" required></div>
-      ${e.isNew ? `<label class="row" style="align-items:flex-start"><input type="checkbox" id="a-noacc" data-change="a-noacc" style="margin-top:3px"><span>Senza accesso<br><span class="faint" style="font-size:12px">Per una squadra o per un atleta che non usa l'app: i dati li inserisci tu.</span></span></label>` : ""}
+      ${e.isNew || isNoAccess(e) ? `<label class="row" style="align-items:flex-start"><input type="checkbox" id="a-noacc" data-change="a-noacc" ${!e.isNew ? "checked" : ""} style="margin-top:3px"><span>Senza accesso<br><span class="faint" style="font-size:12px">${e.isNew ? "Per una squadra o per un atleta che non usa l'app: i dati li inserisci tu." : "Togli la spunta per dargli l'accesso all'app con la sua email."}</span></span></label>` : ""}
       <div class="field" id="a-email-f" ${!e.isNew && isNoAccess(e) ? "hidden" : ""}><label class="lbl" for="a-email">Email con cui entrerà</label><input class="in" id="a-email" type="email" value="${esc(e.email||"")}" ${e.isNew?"":"readonly"}>
         <span class="faint" style="font-size:12px">Deve essere la stessa email del suo account Google (o quella con cui crea l'account).</span></div>
-      ${!e.isNew && isNoAccess(e) ? `<div class="note">Senza accesso: nessuno entra nell'app con questo profilo. Inserisci tu i dati dall'allenamento ("Inserisci i dati eseguiti").</div>` : ""}
+      ${!e.isNew && isNoAccess(e) ? `<div class="note" id="a-noacc-n">Senza accesso: nessuno entra nell'app con questo profilo. Inserisci tu i dati dall'allenamento ("Inserisci i dati eseguiti").</div>
+        <div class="note" id="a-conv-n" hidden><b>Dare l'accesso:</b> scrivi l'email con cui entrerà. Tutto quello che c'è nel profilo (allenamenti, dati registrati, mesocicli, piani personali) passa al profilo con l'email: non si perde niente. Poi mandagli il link dell'app.</div>` : ""}
       <div class="field"><label class="lbl" for="a-group">Gruppo</label><input class="in" id="a-group" list="grp-list" value="${esc(e.group||"")}" placeholder="es. Salto in alto, Basket U17">
         <datalist id="grp-list">${groups().map(g=>`<option value="${esc(g)}"></option>`).join("")}</datalist></div>
       ${e.isNew ? "" : `<label class="row"><input type="checkbox" id="a-arch" ${e.archived?"checked":""}> Archiviato (non compare più e non può entrare)</label>`}
@@ -3810,6 +3813,14 @@ function viewAthletes(m){
     const a = {name: $("#a-name").value.trim(), email: $("#a-email").value.trim().toLowerCase(), group: $("#a-group").value.trim(), archived: !!$("#a-arch")?.checked};
     if (!a.name) return toast("Scrivi il nome");
     if (e.isNew && noAcc) { a.email = noAccessId(a.name); a.noAccess = true; }
+    if (!e.isNew && isNoAccess(e) && noAcc) a.email = e.email;   // resta senza accesso
+    if (!e.isNew && isNoAccess(e) && !noAcc) {   // dare l'accesso: nuovo profilo con l'email, ci si sposta tutto
+      if (!a.email || /\.local$/.test(a.email)) return toast("Scrivi l'email con cui entrerà");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) return toast("Email non valida");
+      if (athByEmail(a.email)) return toast("Esiste già un atleta con questa email");
+      if (!(await confirmBox(`Dare l'accesso a ${a.name} con ${a.email}? Allenamenti, dati, mesocicli e piani personali passano al nuovo profilo.`, "Dai l'accesso", false))) return;
+      try { await athGiveAccess(e.email, a); } catch(err) { console.error(err); return toast("Non ci sono riuscito: controlla la connessione e riprova (non si è perso niente)"); }
+      S.athEdit = null; toast(`Fatto: ${a.name} può entrare con ${a.email}`); return render(); }
     if (!a.email) return toast("Scrivi l'email con cui entrerà (oppure spunta «Senza accesso»)");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) return toast("Email non valida");
     if (e.isNew && athByEmail(a.email)) return toast("Esiste già un atleta con questa email");
@@ -3820,6 +3831,18 @@ function viewAthletes(m){
     S.athEdit = null; toast("Atleta salvato"); render(); };
 }
 
+/* profilo SENZA ACCESSO → con accesso: gli atleti sono identificati dall'email, quindi si crea il profilo con l'email e ci si copiano
+   allenamenti (con i dati registrati), mesocicli e piani personali / microcicli modificati; solo alla fine si cancella il vecchio (se qualcosa va storto, niente si perde: al massimo resta un doppione) */
+async function athGiveAccess(old, a){ const prev = athByEmail(old) || {}; toast("Sposto i dati sul nuovo profilo…");
+  await ensurePlans().catch(() => {});
+  const ws = await DB.listAllWorkouts(old), na = {...clone(prev), ...a}; delete na.noAccess;
+  await DB.saveAthlete(na);
+  for (const w of ws) await DB.createWorkout(a.email, w);
+  for (const p of (S.plans || []).filter(p => (p.scope === "athlete" || p.scope === "mcov") && p.key === old)) { p.key = a.email; await DB.savePlan(p); }
+  for (const w of ws) await DB.deleteWorkout(old, w.id);
+  await DB.deleteAthlete(old);
+  S.athletes = [...S.athletes.filter(x => x.email !== old), na]; delete S.cache[old]; delete S.loaded?.[old]; delete S.cache[a.email]; delete S.loaded?.[a.email];
+  if (S.per?.key === "a:" + old) S.per.key = "a:" + a.email; }
 /* ---------- ESERCIZI ---------- */
 /* la scheda di modifica deve vedersi subito anche se l'esercizio è in fondo all'elenco */
 function exFormIntoView(){ const f = $("#ex-form"); if (!f) return; const r = f.getBoundingClientRect();
@@ -8699,8 +8722,8 @@ const ACT = {
     const was = c.fmt; c.fmt = t.dataset.v; if (c.fmt === "amrap") circSync(a, g, 1); else if (was === "amrap") circSync(a, g, 3);
     markDirty(); drawEditor(); },
   "circ-count"(t){ const c = S.editor.w.exercises[+t.dataset.i].circ; if (c) { c.count = t.dataset.v; markDirty(); drawEditor(); } },
-  "ex-cx"(t){ const x = S.editor.w.exercises[+t.dataset.i]; if (!x?.name || isCx(x)) return;
-    if (x.sets.some(isCl) && !confirm("Le serie cluster tornano serie normali: nel complex non ci sono i cluster. Continuo?")) return;
+  async "ex-cx"(t){ const x = S.editor.w.exercises[+t.dataset.i]; if (!x?.name || isCx(x)) return;
+    if (x.sets.some(isCl) && !(await confirmBox("Le serie cluster tornano serie normali: nel complex non ci sono i cluster. Continuo?", "Continua", false))) return;
     x.sets.forEach(st => { if (isCl(st)) { clSync(x, st); delete st.cl; delete st.pi; } });
     x.cx = [x.name, ""]; ["reps", "kg"].reverse().forEach(c => { if (!(x.cols ||= []).includes(c)) x.cols.unshift(c); });
     x.sets.forEach(st => { st.cxr = "1+1"; st.reps = "2"; }); delete x.alts; markDirty(); drawEditor();
@@ -9131,7 +9154,9 @@ document.addEventListener("change", async e => {
     if (inh) S.per.form = f; else { plan.form = f; perSave(plan); } return drawPer(); }
   if (k === "ed-from") { const tp = S.templates.find(x => x.id === t.value); if (!tp || !S.editor) return; const c = freshCopy(tp, "");
     const w = S.editor.w; w.title = tp.title; w.notes = tp.notes || ""; if (hasKind(tp)) w.kind = kindSet(tp); w.exercises = c.exercises; markDirty(); drawEditor(); toast(`Caricato «${tp.title}»`); return; }
-  if (k === "a-noacc") { $("#a-email-f").hidden = t.checked; return; }
+  if (k === "a-noacc") { $("#a-email-f").hidden = t.checked; const inp = $("#a-email"), cv = $("#a-conv-n");
+    if (cv) { cv.hidden = t.checked; $("#a-noacc-n").hidden = !t.checked; inp.readOnly = t.checked; if (!t.checked && /\.local$/.test(inp.value)) inp.value = ""; if (!t.checked) setTimeout(() => inp.focus(), 30); }   // profilo senza accesso → accesso con email
+    return; }
   if (k === "x-opt") { const inp = $(`#x-${t.dataset.k}-new`); inp.hidden = t.value !== "__new"; if (!inp.hidden) inp.focus(); else if (t.dataset.k === "pat" && S.exEdit) { keepExForm(); redrawEx(); } return; }   // abilità cambiata: si aggiornano gli schemi ereditati
   if (k === "an-date") { let f = $("#an-from").value || anQ.from, to = $("#an-to").value || anQ.to; if (f > to) [f, to] = [to, f];
     if (daysBetween(f, to) > 7*104) { toast("Periodo massimo: 2 anni"); f = addDays(to, -7*104); } anQ.from = f; anQ.to = to; return renderView(); }

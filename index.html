@@ -2566,6 +2566,8 @@ async function onUser(u){
     const [ex, st] = await Promise.all([DB.listExercises().catch(() => null), DB.getSettings().catch(() => ({})), ensureWeeks(email, addDays(S.ath.ws, -84), 15)]);
     if (ex) S.exercises = ex;
     applyParams(st?.params);
+    if (st?.stim) { S.stim = st.stim; STIMV++; }   // movimenti, abilità e scale del coach: servono anche all'atleta (alternative di "Cambia", testi dell'intent esecutivo)
+    if (st?.opts) S.opts = st.opts;
     fillDatalist();
     renderAthlete();
   } catch(e) { console.error(e); renderNotRegistered(email); }

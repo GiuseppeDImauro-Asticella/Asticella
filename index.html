@@ -2074,15 +2074,22 @@ function mezziNear(x, em, d0, wid){
   const me = libByName(x.name) || {}, mk = movKeyOf(x.name), mine = exSchemi(me).all, dom = mine[0] || "", fams = new Set(mine.map(id => movItem(id)?.fam.id).filter(Boolean)), nm = id => movItem(id)?.it.name || "";
   const last = {}; Object.values((em && S.cache[em]) || {}).forEach(ww => { if (!ww || ww.id === wid) return; const d = effDate(ww); if (d0 && d > d0) return; (ww.exercises || []).forEach(y => { const k = optKey(exName(ww, y)); if (!last[k] || last[k] < d) last[k] = d; }); });
   const alts = altsOf(x).filter(n => n && !sameName(n, x.name)), G = {alt: [], mov: [], dom: [], abil: [], co: [], fam: [], all: []};
+  /* schemi in contrasto: stesso ★ ma, tra gli altri schemi, nella stessa famiglia uno diverso (es. Elbow movement + Flettere contro Elbow movement + Estendere:
+     curl e push down non sono la stessa cosa). Uno schema in più di un'altra famiglia (es. + Anti-flessione) va bene */
+  const famOf = id => movItem(id)?.fam.id, clash = A2 => { const a = mine.slice(1), b = A2.slice(1);
+    return [...new Set(a.map(famOf))].some(f => { const A = a.filter(i => famOf(i) === f), B = b.filter(i => famOf(i) === f); return A.length && B.length && !A.some(i => B.includes(i)); }); };
+  const noAbil = !pcOf(x.name);
   alts.forEach(n => G.alt.push({l: libByName(n) || {name: n}, ld: last[optKey(n)] || "", sub: "tua alternativa"}));
   S.exercises.filter(l => !sameName(l.name, x.name) && !alts.some(n => sameName(n, l.name))).forEach(l => { const A2 = exSchemi(l).all, sh = A2.filter(id => mine.includes(id)), q = {l, ld: last[optKey(l.name)] || "", sub: ""};
-    if (mk && movKeyOf(l.name) === mk) { q.sub = mk; G.mov.push(q); }
-    else if (dom && A2[0] === dom) { q.sub = `schema dominante: ${nm(dom)}`; G.dom.push(q); }
+    if (mk && movKeyOf(l.name) === mk && !(noAbil && clash(A2))) { q.sub = mk; G.mov.push(q); }
+    else if (dom && A2[0] === dom && !clash(A2)) { q.sub = `schema dominante: ${nm(dom)}`; G.dom.push(q); }
     else if (me.pattern && optKey(l.pattern) === optKey(me.pattern)) { q.sub = movKeyOf(l.name); G.abil.push(q); }
     else if (sh.length) { q.sub = `in comune: ${sh.map(nm).join(", ")}`; G.co.push(q); }
     else if (A2.some(id => fams.has(movItem(id)?.fam.id))) { q.sub = movItem(A2.find(id => fams.has(movItem(id)?.fam.id))).fam.name; G.fam.push(q); }
     else { q.sub = movKeyOf(l.name) || l.category || ""; G.all.push(q); } });
-  const ord = (a, b) => (b.ld > a.ld ? 1 : b.ld < a.ld ? -1 : 0) || String(a.l.name).localeCompare(b.l.name, "it");
+  /* ordine dentro ogni gruppo: prima lo stesso stimolo proposto della scheda, poi quelli già fatti dall'atleta (il più recente), poi alfabetico */
+  const s0 = stim0Of(me), ssm = q => s0 && stim0Of(q.l) === s0 ? 1 : 0;
+  const ord = (a, b) => ssm(b) - ssm(a) || (b.ld > a.ld ? 1 : b.ld < a.ld ? -1 : 0) || String(a.l.name).localeCompare(b.l.name, "it");
   Object.entries(G).forEach(([k, L]) => { if (k !== "alt") L.sort(ord); });
   return {me, mk, dom, G}; }
 /* sostituzione dell'ATLETA: le alternative del coach, poi (riserva) solo i mezzi che danno lo stesso stimolo: stesso movimento, poi stesso dominante;
@@ -2090,11 +2097,12 @@ function mezziNear(x, em, d0, wid){
 function swapOptions(x){
   const w = typeof athleteWorkout === "function" ? athleteWorkout() : null, em = S.user?.email || (w && wEmail(w)), N = mezziNear(x, em, w ? effDate(w) : "", w?.id);
   const own = N.G.alt.map(q => q.l.name), lib = N.me, pool = [...N.G.mov, ...N.G.dom];
-  let same = pool.filter(q => sameLat(lib, q.l)), diff = false;
-  if (!same.length && pool.length) { same = pool; diff = true; }
-  same = same.slice(0, 8); const subs = {}; same.forEach(q => subs[q.l.name] = [q.ld ? "già fatto" : "", q.sub].filter(Boolean).join(" · "));
-  const list = [...own, ...same.map(q => q.l.name)];
-  return {kind: list.length ? (own.length ? "coach" : "pattern") : "none", pattern: N.mk || "", category: "", lat: lib?.lat || "", diff, nCoach: own.length, list, subs};
+  let same = pool.filter(q => sameLat(lib, q.l)), other = pool.filter(q => !sameLat(lib, q.l)), diff = false;
+  if (!same.length && pool.length) { same = pool; other = []; diff = true; }
+  same = same.slice(0, 8); other = other.slice(0, 4);   // esecuzione diversa: in un gruppo a parte, dopo, come ultima scelta
+  const subs = {}; [...same, ...other].forEach(q => subs[q.l.name] = [q.ld ? "già fatto" : "", q.sub].filter(Boolean).join(" · "));
+  const list = [...own, ...same.map(q => q.l.name), ...other.map(q => q.l.name)];
+  return {kind: list.length ? (own.length ? "coach" : "pattern") : "none", pattern: N.mk || "", category: "", lat: lib?.lat || "", diff, nCoach: own.length, nSame: same.length, list, subs};
 }
 
 function statusOf(w){
@@ -8457,10 +8465,13 @@ function swapSheet(xid){
       <div id="sw-o" style="display:flex;flex-direction:column;gap:14px">
       ${o.nCoach ? `<div class="field"><span class="lbl">Alternative indicate dal coach</span>
         <div class="wopts" role="radiogroup" aria-label="Alternative indicate dal coach">${o.list.slice(0, o.nCoach).map((n,k) => opt(k, n, "")).join("")}</div></div>` : ""}
-      ${o.list.length > o.nCoach ? `<div class="field"><span class="lbl">${o.nCoach ? "Altre possibilità" : "Esercizi simili"} · ${o.diff ? "stesso movimento, esecuzione diversa" : `stesso movimento${o.lat ? " ed esecuzione" : ""}`}${o.pattern ? ` (${esc([o.pattern, o.diff ? "" : latLbl(o.lat)].filter(Boolean).join(" · "))})` : ""}</span>
+      ${o.nSame ? `<div class="field"><span class="lbl">${o.nCoach ? "Altre possibilità" : "Esercizi simili"} · ${o.diff ? "stesso movimento, esecuzione diversa" : `stesso movimento${o.lat ? " ed esecuzione" : ""}`}${o.pattern ? ` (${esc([o.pattern, o.diff ? "" : latLbl(o.lat)].filter(Boolean).join(" · "))})` : ""}</span>
         ${o.diff ? `<span class="faint" style="font-size:12px;margin-top:-2px">Non ce ne sono ${o.lat === "uni" ? "a una gamba / un braccio" : "bilaterali"} come l'esercizio del coach: usali solo se serve.</span>` : ""}
         ${o.nCoach ? `<span class="faint" style="font-size:12px;margin-top:-2px">Solo se non riesci nemmeno con quelle del coach.</span>` : ""}
-        <div class="wopts" role="radiogroup" aria-label="Esercizi con stesso pattern motorio e stessa categoria">${o.list.slice(o.nCoach).map((n,k) => { const l = libByName(n); return opt(o.nCoach + k, n, [o.subs?.[n] || l?.category, o.diff && l?.lat ? `esecuzione diversa (${latLbl(l.lat).toLowerCase()})` : ""].filter(Boolean).join(" · ")); }).join("")}</div></div>` : ""}
+        <div class="wopts" role="radiogroup" aria-label="Esercizi con stesso pattern motorio e stessa categoria">${o.list.slice(o.nCoach, o.nCoach + o.nSame).map((n,k) => { const l = libByName(n); return opt(o.nCoach + k, n, [o.subs?.[n] || l?.category, o.diff && l?.lat ? `esecuzione diversa (${latLbl(l.lat).toLowerCase()})` : ""].filter(Boolean).join(" · ")); }).join("")}</div></div>` : ""}
+      ${o.list.length > o.nCoach + o.nSame ? `<div class="field"><span class="lbl">Esecuzione diversa · ${o.lat === "uni" ? "bilaterali" : "a una gamba / un braccio"}</span>
+        <span class="faint" style="font-size:12px;margin-top:-2px">Stesso movimento ma ${o.lat === "uni" ? "con tutte e due le braccia / gambe insieme" : "un lato alla volta"}: è un'altra cosa. Usali solo se non riesci con quelli sopra.</span>
+        <div class="wopts" role="radiogroup" aria-label="Esercizi con esecuzione diversa">${o.list.slice(o.nCoach + o.nSame).map((n, k) => { const l = libByName(n); return opt(o.nCoach + o.nSame + k, n, [o.subs?.[n] || l?.category, l?.lat ? latLbl(l.lat).toLowerCase() : ""].filter(Boolean).join(" · ")); }).join("")}</div></div>` : ""}
       </div>
       <div class="field"><span class="lbl">Perché lo cambi?</span><div class="rchips" id="sw-r">${Object.entries(SWAP_REASONS).map(([k,v]) => `<button type="button" data-r="${k}" aria-pressed="false">${v}</button>`).join("")}</div></div>
       <div class="field"><label class="lbl" for="sw-note">Dettagli <span class="faint" id="sw-req">(facoltativo)</span></label><input class="in" id="sw-note" placeholder="es. rack occupato da un'altra squadra" maxlength="140"></div>`}
